@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ListingsBrowser } from "@/components/listing/listings-browser";
 import { SkeletonGrid } from "@/components/ui/states";
+
+export const metadata: Metadata = { title: "Browse listings" };
 
 export default function ListingsPage() {
   return (

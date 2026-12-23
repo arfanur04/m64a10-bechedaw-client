@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { BadgeCheck, CreditCard, ShieldCheck } from "lucide-react";
 import { PriceTag } from "@/components/ui/price-tag";
 
@@ -6,6 +7,8 @@ const VALUES = [
   { icon: ShieldCheck, title: "Checked listings", text: "Each item is reviewed before it goes live." },
   { icon: CreditCard, title: "Safe payment", text: "Every payment is verified on the server." },
 ];
+
+export const metadata: Metadata = { title: "About us" };
 
 export default function AboutPage() {
   return (

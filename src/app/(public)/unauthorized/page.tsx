@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 import { PriceTag } from "@/components/ui/price-tag";
+
+export const metadata: Metadata = { title: "Unauthorized" };
 
 export default function UnauthorizedPage() {
   return (
