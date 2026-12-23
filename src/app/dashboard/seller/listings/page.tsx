@@ -1,0 +1,136 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import { toast } from "@heroui/react";
+import { fetchMyListings, deleteListing } from "@/features/listings/api";
+import { TableToolbar } from "@/components/dashboard/table-toolbar";
+import { EmptyState, ErrorState, PageTitle, SkeletonTable } from "@/components/ui/states";
+import { Pagination } from "@/components/ui/pagination";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { AppButton } from "@/components/ui/button";
+import { apiErrorMessage } from "@/lib/errors";
+import { formatBDT, formatDate } from "@/lib/format";
+
+const PAGE_SIZE = 12;
+
+export default function SellerListingsPage() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [page, setPage] = useState(1);
+  const [toDelete, setToDelete] = useState<string | null>(null);
+
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["listings", "mine", "all"],
+    queryFn: () => fetchMyListings({ page: 1, limit: 100 }),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteListing(id),
+    onSuccess: () => {
+      toast.success("Listing deleted");
+      queryClient.invalidateQueries({ queryKey: ["listings", "mine"] });
+    },
+    onError: (e) => toast.danger("Could not delete listing", { description: apiErrorMessage(e) }),
+  });
+
+  const all = data?.data ?? [];
+  const filtered = all.filter((l) => {
+    if (status && l.status !== status) return false;
+    if (search.trim() && !l.title.toLowerCase().includes(search.trim().toLowerCase())) return false;
+    return true;
+  });
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const rows = useMemo(() => filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), [filtered, page]);
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <PageTitle title="My listings" subtitle="Seller account" />
+        <Link href="/dashboard/seller/listings/create">
+          <AppButton><Plus className="mr-1.5 h-4.5 w-4.5" aria-hidden /> Create listing</AppButton>
+        </Link>
+      </div>
+      <TableToolbar
+        search={search}
+        onSearch={(v) => { setSearch(v); setPage(1); }}
+        searchPlaceholder="Search your listings"
+        filterLabel="Filter by status"
+        filterValue={status}
+        filterOptions={[
+          { value: "", label: "Filter by status — All" },
+          { value: "active", label: "Active" },
+          { value: "pending", label: "Pending" },
+          { value: "rejected", label: "Rejected" },
+          { value: "sold", label: "Sold" },
+        ]}
+        onFilter={(v) => { setStatus(v); setPage(1); }}
+      />
+      {isLoading ? (
+        <SkeletonTable rows={6} />
+      ) : isError ? (
+        <ErrorState message="Your listings could not be loaded." onRetry={() => void refetch()} />
+      ) : !rows.length ? (
+        <EmptyState title="No listings found" description="Create a listing and an admin will review it before it goes live." actionLabel="Create listing" onAction={() => router.push("/dashboard/seller/listings/create")} />
+      ) : (
+        <>
+          <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
+            <table className="w-full min-w-[720px] text-left text-[15px]">
+              <thead>
+                <tr className="border-b border-line text-sm text-ink-soft">
+                  <th scope="col" className="px-4 py-3 font-semibold">Title</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Price</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Status</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Views</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Created</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {rows.map((l) => (
+                  <tr key={l._id}>
+                    <td className="px-4 py-3">
+                      <Link href={`/listings/${l._id}`} className="font-medium hover:text-pine">{l.title}</Link>
+                      {l.isFeatured ? <span className="ml-2 text-xs font-semibold text-marigold-dark">★ Featured</span> : null}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">{formatBDT(l.price)}</td>
+                    <td className="px-4 py-3"><StatusBadge value={l.status} /></td>
+                    <td className="px-4 py-3">{l.views}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">{formatDate(l.createdAt)}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <span className="flex gap-2">
+                        <Link href={`/dashboard/seller/listings/${l._id}/edit`} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold ring-1 ring-line hover:bg-paper">
+                          <Pencil className="h-4 w-4" aria-hidden /> Edit
+                        </Link>
+                        <button type="button" onClick={() => setToDelete(l._id)} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-rosewood ring-1 ring-rosewood/30 hover:bg-rosewood/5">
+                          <Trash2 className="h-4 w-4" aria-hidden /> Delete
+                        </button>
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pagination page={page} totalPages={totalPages} onPage={setPage} />
+        </>
+      )}
+      <ConfirmDialog
+        isOpen={Boolean(toDelete)}
+        title="Delete this listing?"
+        description="The listing will be removed from Bechedaw. This cannot be undone."
+        confirmLabel="Delete listing"
+        danger
+        isPending={deleteMutation.isPending}
+        onClose={() => setToDelete(null)}
+        onConfirm={() => { if (toDelete) deleteMutation.mutate(toDelete); setToDelete(null); }}
+      />
+    </div>
+  );
+}
