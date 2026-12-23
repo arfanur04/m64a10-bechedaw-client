@@ -1,0 +1,44 @@
+import { api } from "@/lib/api-client";
+import type { SellerApplication, UserProfile } from "@/features/shared/types";
+
+export interface UpdateProfileBody {
+  name?: string;
+  phone?: string;
+  address?: string;
+  profileImage?: string;
+  businessName?: string;
+  businessDescription?: string;
+}
+
+export function fetchMe() {
+  return api.get<UserProfile>("/users/me");
+}
+
+export function updateProfile(body: UpdateProfileBody) {
+  return api.patch<UserProfile>("/users/me", body);
+}
+
+export function onboardSeller(body: {
+  businessName?: string;
+  businessDescription?: string;
+  phone?: string;
+  address?: string;
+}) {
+  return api.post<UserProfile>("/users/onboarding", body);
+}
+
+export function addToWishlist(listingId: string) {
+  return api.post<UserProfile>("/users/wishlist", { listingId });
+}
+
+export function removeFromWishlist(listingId: string) {
+  return api.del<UserProfile>(`/users/wishlist/${listingId}`);
+}
+
+export function createSellerApplication(formData: FormData) {
+  return api.postForm<SellerApplication>("/seller-applications", formData);
+}
+
+export function fetchMySellerApplications() {
+  return api.get<SellerApplication[]>("/seller-applications/me");
+}
