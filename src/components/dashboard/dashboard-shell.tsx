@@ -42,6 +42,9 @@ export function DashboardShell({ navItems, accountLabel, userName, userEmail, av
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[260px_1fr]">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-marigold focus:px-4 focus:py-2 focus:font-semibold focus:text-ink">
+        Skip to content
+      </a>
       <aside className="hidden bg-ink text-white lg:flex lg:flex-col">
         <div className="p-5">
           <Logo dark />
@@ -116,7 +119,7 @@ export function DashboardShell({ navItems, accountLabel, userName, userEmail, av
           </button>
         </nav>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">{children}{userEmail ? <span className="hidden">{userEmail}</span> : null}</main>
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none sm:px-6">{children}{userEmail ? <span className="hidden">{userEmail}</span> : null}</main>
       </div>
     </div>
   );
