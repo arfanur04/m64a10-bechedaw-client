@@ -33,6 +33,12 @@ export function AssistantWidget() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: reduceMotion ? "auto" : "smooth" });
   }, [messages, loading, open, reduceMotion]);
 
+  useEffect(() => {
+    const openAssistant = () => setOpen(true);
+    window.addEventListener("bechedaw:open-assistant", openAssistant);
+    return () => window.removeEventListener("bechedaw:open-assistant", openAssistant);
+  }, []);
+
   const send = async (raw: string) => {
     const message = raw.trim();
     if (!message || loading) return;
