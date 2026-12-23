@@ -38,7 +38,7 @@ Runtime: `next` 16, `react` 19, `@heroui/react` + `@heroui/styles` 3, `better-au
 
 Requirements: Node ≥ 20.9, MongoDB Atlas (replica set) — **the same database** the API server uses (Better Auth’s `users` collection is read by the API on every request).
 
-> ⚠️ The `MONGODB_URI` in **both** apps must name the same database (path segment), e.g. `…/bechedaw`. If the URI has no database path, this app falls back to `bechedaw` while Mongoose would default to `test` — users would not be found. Also do **not** set a custom `generateId` in Better Auth: the Mongo adapter’s default already stores real `ObjectId` `_id`s, which the API’s Mongoose lookups expect (a custom string generator stores string `_id`s and breaks them).
+> ⚠️ The `MONGODB_URI` in **both** apps must name the same database: **`m64a10-bechedaw`** (path segment, e.g. `…/m64a10-bechedaw`). If the URI has no database path, this app falls back to `m64a10-bechedaw` while Mongoose would default to `test` — users would not be found. Also do **not** set a custom `generateId` in Better Auth: the Mongo adapter’s default already stores real `ObjectId` `_id`s, which the API’s Mongoose lookups expect (a custom string generator stores string `_id`s and breaks them).
 
 ```bash
 npm install
@@ -56,7 +56,7 @@ Start the API server first (`npm run dev` in `../m64a10-bechedaw-server`, port 5
 | `NEXT_PUBLIC_APP_URL` | This app’s public URL |
 | `BETTER_AUTH_URL` | Better Auth base URL (must match `NEXT_PUBLIC_APP_URL`; the API server’s `BETTER_AUTH_URL`/`BETTER_AUTH_JWKS_URL` must point here) |
 | `BETTER_AUTH_SECRET` | Long random secret (generate one; never reuse/commit a real value) |
-| `MONGODB_URI` | Mongo connection string **including the `/bechedaw` database path** |
+| `MONGODB_URI` | Mongo connection string **including the `/m64a10-bechedaw` database path** |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional — Google button appears only when both are set |
 
 ## Scripts

@@ -14,16 +14,16 @@ if (process.env.NODE_ENV !== "production") globalThis._bechedawMongoClient = cli
 
 /**
  * Use the database named in MONGODB_URI when present (the API server connects
- * with the same URI), falling back to "bechedaw". Both apps must share one DB:
+ * with the same URI), falling back to "m64a10-bechedaw". Both apps must share one DB:
  * the API looks users up by _id in its `users` collection.
  */
 function databaseNameFromUri(uri: string | undefined): string {
-  if (!uri) return "bechedaw";
+  if (!uri) return "m64a10-bechedaw";
   const afterScheme = uri.slice(uri.indexOf("://") + 3);
   const slash = afterScheme.indexOf("/");
-  if (slash === -1) return "bechedaw";
+  if (slash === -1) return "m64a10-bechedaw";
   const name = afterScheme.slice(slash + 1).split("?")[0];
-  return name || "bechedaw";
+  return name || "m64a10-bechedaw";
 }
 const db = client.db(databaseNameFromUri(process.env.MONGODB_URI));
 
