@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Search } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { useCategories, useCategory } from "@/features/categories/hooks";
 import { useListings } from "@/features/listings/hooks";
 import { ListingCard } from "@/components/listing/listing-card";
@@ -11,6 +11,7 @@ import { AppButton } from "@/components/ui/button";
 import { Field, inputClass } from "@/components/ui/field";
 import { Pagination } from "@/components/ui/pagination";
 import { CONDITIONS } from "@/features/listings/schemas";
+import { cn } from "@/lib/cn";
 
 interface ListingsBrowserProps {
   presetCategoryId?: string;
@@ -44,6 +45,7 @@ export function ListingsBrowser({ presetCategoryId, defaultTitle = "Browse listi
   const [condition, setCondition] = useState(applied.condition);
   const [location, setLocation] = useState(applied.location);
   const [sort, setSort] = useState(applied.sort === "newest" ? "newest" : applied.sort);
+  const [showFilters, setShowFilters] = useState(false);
 
   const { data, isLoading, isError, refetch, isFetching } = useListings(applied);
   const title = presetCategory.data?.name ?? defaultTitle;
@@ -108,8 +110,16 @@ export function ListingsBrowser({ presetCategoryId, defaultTitle = "Browse listi
         </p>
       </div>
 
+      <button
+        type="button"
+        onClick={() => setShowFilters((v) => !v)}
+        aria-expanded={showFilters}
+        className="mb-4 inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 font-semibold ring-1 ring-line lg:hidden"
+      >
+        <SlidersHorizontal className="h-5 w-5" aria-hidden /> {showFilters ? "Hide filters" : "Show filters"}
+      </button>
       <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
-        <form onSubmit={apply} className="h-fit space-y-4 rounded-2xl bg-white p-5 ring-1 ring-line lg:sticky lg:top-24" aria-label="Listing filters">
+        <form onSubmit={apply} className={cn("h-fit space-y-4 rounded-2xl bg-white p-5 ring-1 ring-line lg:sticky lg:top-24", !showFilters && "hidden lg:block")} aria-label="Listing filters">
           <Field label="Search" htmlFor="filter-search">
             <span className="relative block">
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink/40" aria-hidden />

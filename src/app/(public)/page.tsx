@@ -88,7 +88,7 @@ export default function HomePage() {
               </div>
             </FadeIn>
           </div>
-          <FadeIn className="relative hidden lg:block" >
+          <FadeIn className="relative">
             <div className="grid grid-cols-2 gap-4">
               {(featured.data?.data ?? []).slice(0, 2).map((l) => (
                 <div key={l._id} className="rounded-3xl bg-white p-5 ring-1 ring-line">
