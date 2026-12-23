@@ -1,10 +1,15 @@
-/** SVG image URLs (e.g. seeded placeholder images) must bypass the Next.js
- *  image optimizer, which refuses SVG by default. */
+/**
+ * SVG image URLs must bypass the Next.js image optimizer, which refuses SVG
+ * by default. Seeded placeholder images (placehold.co) serve SVG from URLs
+ * like /800x600?text=Watches with no .svg extension, so match the host too.
+ */
 export function needsUnoptimized(src: string | undefined | null): boolean {
   if (!src) return false;
   try {
-    return new URL(src).pathname.toLowerCase().endsWith(".svg");
+    const url = new URL(src);
+    return url.hostname === "placehold.co" || url.pathname.toLowerCase().endsWith(".svg");
   } catch {
-    return src.split("?")[0].toLowerCase().endsWith(".svg");
+    const lower = src.toLowerCase();
+    return lower.includes("placehold.co") || lower.split("?")[0].endsWith(".svg");
   }
 }
