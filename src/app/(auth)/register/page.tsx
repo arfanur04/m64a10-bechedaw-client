@@ -126,7 +126,7 @@ export default function RegisterPage() {
             <input id="register-name" autoComplete="name" placeholder="Full name" className={inputClass} {...register("name")} />
           </Field>
           <Field label="Email" htmlFor="register-email" error={errors.email?.message}>
-            <input id="register-email" type="email" autoComplete="email" placeholder="you@example.com" className={inputClass} {...register("email")} />
+            <input id="register-email" type="email" suppressHydrationWarning autoComplete="email" placeholder="you@example.com" className={inputClass} {...register("email")} />
           </Field>
           <Field label="Password" htmlFor="register-password" error={errors.password?.message} hint="6+ characters, upper and lowercase">
             <input id="register-password" type="password" autoComplete="new-password" placeholder="Choose a password" className={inputClass} {...register("password")} />

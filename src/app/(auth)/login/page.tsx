@@ -73,7 +73,7 @@ function LoginForm() {
       </div>
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4 rounded-3xl bg-white p-6 ring-1 ring-line" noValidate>
         <Field label="Email" htmlFor="login-email" error={errors.email?.message}>
-          <input id="login-email" type="email" autoComplete="email" placeholder="you@example.com" className={inputClass} {...register("email")} />
+          <input id="login-email" type="email" suppressHydrationWarning autoComplete="email" placeholder="you@example.com" className={inputClass} {...register("email")} />
         </Field>
         <Field label="Password" htmlFor="login-password" error={errors.password?.message}>
           <input id="login-password" type="password" autoComplete="current-password" placeholder="Your password" className={inputClass} {...register("password")} />

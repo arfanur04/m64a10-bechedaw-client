@@ -114,6 +114,7 @@ export function Footer() {
             <input
               id="newsletter-email"
               type="email"
+              suppressHydrationWarning
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}

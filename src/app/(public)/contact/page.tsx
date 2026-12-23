@@ -56,7 +56,7 @@ export default function ContactPage() {
           <input id="contact-name" placeholder="Full name" autoComplete="name" className={inputClass} {...register("name")} />
         </Field>
         <Field label="Email" htmlFor="contact-email" error={errors.email?.message}>
-          <input id="contact-email" type="email" placeholder="you@example.com" autoComplete="email" className={inputClass} {...register("email")} />
+          <input id="contact-email" type="email" suppressHydrationWarning placeholder="you@example.com" autoComplete="email" className={inputClass} {...register("email")} />
         </Field>
         <Field label="Message" htmlFor="contact-message" error={errors.message?.message}>
           <textarea id="contact-message" rows={5} placeholder="How can we help?" className={inputClass} {...register("message")} />
