@@ -17,6 +17,7 @@ import { AppButton } from "@/components/ui/button";
 import { ErrorState, PageTitle } from "@/components/ui/states";
 import { PriceTag } from "@/components/ui/price-tag";
 import { conditionLabel, formatBDT } from "@/lib/format";
+import { needsUnoptimized } from "@/lib/image-utils";
 
 function CheckoutForm() {
   const router = useRouter();
@@ -124,7 +125,7 @@ function CheckoutForm() {
           <div className="mt-4 flex gap-4">
             <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-paper">
               {listing.images?.[0] ? (
-                <Image src={listing.images[0]} alt={listing.title} fill sizes="96px" className="object-cover" />
+                <Image src={listing.images[0]} alt={listing.title} fill unoptimized={needsUnoptimized(listing.images[0])} sizes="96px" className="object-cover" />
               ) : (
                 <span className="flex h-full w-full items-center justify-center text-ink/25"><Package className="h-8 w-8" aria-hidden /></span>
               )}

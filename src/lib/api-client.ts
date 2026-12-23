@@ -24,6 +24,9 @@ const TOKEN_TTL_MS = 10 * 60 * 1000;
 
 async function getToken(force = false): Promise<string | null> {
   if (typeof window === "undefined") return null;
+  // Guests have no session cookie — skip the token endpoint entirely
+  // (avoids a noisy 401 on every public page).
+  if (!force && !document.cookie.includes("session_token")) return null;
   if (!force && cachedToken && Date.now() - cachedToken.fetchedAt < TOKEN_TTL_MS) {
     return cachedToken.token;
   }

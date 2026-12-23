@@ -17,6 +17,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { downloadReceiptPdf } from "@/lib/receipt";
 import { conditionLabel, formatBDT, formatDate, shortOrderId } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { needsUnoptimized } from "@/lib/image-utils";
 
 export function SellerOrderDetail({ id, viewer }: { id: string; viewer: "buyer" | "seller" }) {
   const { data: order, isLoading, isError, refetch } = useOrder(id);
@@ -79,7 +80,7 @@ export function SellerOrderDetail({ id, viewer }: { id: string; viewer: "buyer" 
             <div className="flex flex-wrap gap-5">
               <div className="relative h-28 w-36 shrink-0 overflow-hidden rounded-xl bg-paper">
                 {order.listingSnapshot.image ? (
-                  <Image src={order.listingSnapshot.image} alt={order.listingSnapshot.title} fill sizes="144px" className="object-cover" />
+                  <Image src={order.listingSnapshot.image} alt={order.listingSnapshot.title} fill unoptimized={needsUnoptimized(order.listingSnapshot.image)} sizes="144px" className="object-cover" />
                 ) : (
                   <span className="flex h-full w-full items-center justify-center text-ink/25"><Package className="h-10 w-10" aria-hidden /></span>
                 )}

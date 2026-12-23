@@ -14,6 +14,7 @@ import { listingCategoryId } from "@/features/shared/types";
 import { Field, inputClass } from "@/components/ui/field";
 import { AppButton } from "@/components/ui/button";
 import { apiErrorMessage } from "@/lib/errors";
+import { needsUnoptimized } from "@/lib/image-utils";
 
 interface ListingFormProps {
   listing?: Listing;
@@ -120,7 +121,7 @@ export function ListingForm({ listing }: ListingFormProps) {
           <div className="flex flex-wrap gap-2">
             {listing.images.map((src, i) => (
               <span key={i} className="relative h-20 w-24 overflow-hidden rounded-xl ring-1 ring-line">
-                <Image src={src} alt="" fill sizes="96px" className="object-cover" />
+                <Image src={src} alt="" fill unoptimized={needsUnoptimized(src)} sizes="96px" className="object-cover" />
               </span>
             ))}
           </div>
