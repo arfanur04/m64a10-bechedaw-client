@@ -13,19 +13,11 @@ const client = globalThis._bechedawMongoClient ?? new MongoClient(process.env.MO
 if (process.env.NODE_ENV !== "production") globalThis._bechedawMongoClient = client;
 
 /**
- * Use the database named in MONGODB_URI when present (the API server connects
- * with the same URI), falling back to "m64a10-bechedaw". Both apps must share one DB:
- * the API looks users up by _id in its `users` collection.
+ * Database name comes from MONGODB_DB (set in .env.local / .env.example);
+ * the API server reads the same variable, so both apps share one DB — the
+ * API looks users up by _id in its `users` collection.
  */
-function databaseNameFromUri(uri: string | undefined): string {
-  if (!uri) return "m64a10-bechedaw";
-  const afterScheme = uri.slice(uri.indexOf("://") + 3);
-  const slash = afterScheme.indexOf("/");
-  if (slash === -1) return "m64a10-bechedaw";
-  const name = afterScheme.slice(slash + 1).split("?")[0];
-  return name || "m64a10-bechedaw";
-}
-const db = client.db(databaseNameFromUri(process.env.MONGODB_URI));
+const db = client.db(process.env.MONGODB_DB ?? "m64a10-bechedaw");
 
 const hasGoogle = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
