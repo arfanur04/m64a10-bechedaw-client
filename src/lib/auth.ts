@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 
 declare global {
   // Cache the MongoClient across dev hot-reloads / serverless invocations.
@@ -18,6 +18,23 @@ if (process.env.NODE_ENV !== "production") globalThis._bechedawMongoClient = cli
  * API looks users up by _id in its `users` collection.
  */
 const db = client.db(process.env.MONGODB_DB ?? "m64a10-bechedaw");
+
+/**
+ * Better Auth stores credentials (hashed, never plaintext) on the `account`
+ * document. Mirror that hash onto the `users` document as `password` so it is
+ * visible alongside the profile in MongoDB Atlas. The account stays the
+ * canonical credential; the API server ignores the extra field (not in its
+ * schema), so it is never exposed over the API.
+ */
+async function mirrorPasswordHash(account: { userId?: unknown; password?: unknown }) {
+  const password = typeof account.password === "string" ? account.password : null;
+  if (!password || account.userId === undefined || account.userId === null) return;
+  const userId = String(account.userId);
+  const filter = /^[0-9a-fA-F]{24}$/.test(userId)
+    ? { _id: new ObjectId(userId) }
+    : { _id: userId as never };
+  await db.collection("users").updateOne(filter, { $set: { password } });
+}
 
 const hasGoogle = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
@@ -65,6 +82,12 @@ export const auth = betterAuth({
   session: {
     expiresIn: 60 * 60 * 24 * 7,
     updateAge: 60 * 60 * 24,
+  },
+  databaseHooks: {
+    account: {
+      create: { after: async (account) => mirrorPasswordHash(account) },
+      update: { after: async (account) => mirrorPasswordHash(account) },
+    },
   },
   plugins: [jwt()],
   hooks: {
