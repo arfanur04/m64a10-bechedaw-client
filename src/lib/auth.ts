@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { MongoClient, ObjectId } from "mongodb";
+import { MongoClient } from "mongodb";
 
 declare global {
   // Cache the MongoClient across dev hot-reloads / serverless invocations.
@@ -11,7 +11,21 @@ declare global {
 
 const client = globalThis._bechedawMongoClient ?? new MongoClient(process.env.MONGODB_URI!);
 if (process.env.NODE_ENV !== "production") globalThis._bechedawMongoClient = client;
-const db = client.db("bechedaw");
+
+/**
+ * Use the database named in MONGODB_URI when present (the API server connects
+ * with the same URI), falling back to "bechedaw". Both apps must share one DB:
+ * the API looks users up by _id in its `users` collection.
+ */
+function databaseNameFromUri(uri: string | undefined): string {
+  if (!uri) return "bechedaw";
+  const afterScheme = uri.slice(uri.indexOf("://") + 3);
+  const slash = afterScheme.indexOf("/");
+  if (slash === -1) return "bechedaw";
+  const name = afterScheme.slice(slash + 1).split("?")[0];
+  return name || "bechedaw";
+}
+const db = client.db(databaseNameFromUri(process.env.MONGODB_URI));
 
 const hasGoogle = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
@@ -21,12 +35,9 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
   trustedOrigins: [process.env.BETTER_AUTH_URL!, process.env.NEXT_PUBLIC_APP_URL!].filter(Boolean),
   database: mongodbAdapter(db, { client }),
-  advanced: {
-    database: {
-      // Mongo ObjectId hex ids so the API server can look users up by _id.
-      generateId: () => new ObjectId().toHexString(),
-    },
-  },
+  // No custom generateId: the adapter's default generates real ObjectIds,
+  // which is what the API server's Mongoose user lookups expect. (A custom
+  // string id generator makes the adapter store _id as a string instead.)
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
