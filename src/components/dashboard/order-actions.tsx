@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@heroui/react";
 import type { Order } from "@/features/shared/types";
@@ -13,6 +14,7 @@ import { apiErrorMessage } from "@/lib/errors";
 type ConfirmKind = "cancel" | "refund" | null;
 
 export function OrderActions({ order, viewer, detailBase = "/dashboard/user/orders" }: { order: Order; viewer: "buyer" | "seller"; detailBase?: string }) {
+  const pathname = usePathname();
   const queryClient = useQueryClient();
   const [confirm, setConfirm] = useState<ConfirmKind>(null);
 
@@ -75,9 +77,11 @@ export function OrderActions({ order, viewer, detailBase = "/dashboard/user/orde
               Mark shipped
             </AppButton>
           ) : null}
-          <Link href={`/dashboard/seller/sales/${order._id}`} className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-semibold whitespace-nowrap ring-1 ring-line hover:bg-paper">
-            View
-          </Link>
+          {pathname !== `${detailBase}/${order._id}` ? (
+            <Link href={`${detailBase}/${order._id}`} className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-semibold whitespace-nowrap ring-1 ring-line hover:bg-paper">
+              View
+            </Link>
+          ) : null}
         </>
       )}
 

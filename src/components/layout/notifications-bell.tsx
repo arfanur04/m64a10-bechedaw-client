@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -13,6 +13,17 @@ import { cn } from "@/lib/cn";
 
 export function NotificationsBell({ role }: { role?: string }) {
   const [open, setOpen] = useState(false);
+  const bellRef = useRef<HTMLDivElement>(null);
+
+  // Close on outside click/touch (pointerdown covers both).
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (bellRef.current && !bellRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open]);
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: notifications } = useNotifications();
@@ -45,7 +56,7 @@ export function NotificationsBell({ role }: { role?: string }) {
   };
 
   return (
-    <div className="relative">
+    <div className="relative" ref={bellRef}>
       <button
         type="button"
         aria-label={count ? `${count} unread notifications` : "Notifications"}
@@ -61,7 +72,6 @@ export function NotificationsBell({ role }: { role?: string }) {
       </button>
       {open ? (
         <>
-          <button type="button" aria-label="Close notifications" className="fixed inset-0 z-40 cursor-default" onClick={() => setOpen(false)} />
           <div className="absolute right-0 z-50 mt-2 w-[min(92vw,360px)] overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-line">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <p className="font-heading font-semibold">Notifications</p>

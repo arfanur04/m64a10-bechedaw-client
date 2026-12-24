@@ -42,12 +42,13 @@ export function SellerOrderDetail({ id, viewer }: { id: string; viewer: "buyer" 
     );
   }
 
-  const historyStatuses = new Set(order.statusHistory.map((h) => h.status));
+  const statusHistory = order.statusHistory ?? [];
+  const historyStatuses = new Set(statusHistory.map((h) => h.status));
   const steps = [
     { label: "Order placed", done: true, at: order.createdAt },
-    { label: "Payment verified", done: order.paymentStatus === "paid" || historyStatuses.has("confirmed"), at: order.statusHistory.find((h) => h.status === "confirmed")?.changedAt },
-    { label: "Shipped", done: historyStatuses.has("shipped") || order.status === "delivered", at: order.statusHistory.find((h) => h.status === "shipped")?.changedAt },
-    { label: "Delivered", done: order.status === "delivered", at: order.statusHistory.find((h) => h.status === "delivered")?.changedAt },
+    { label: "Payment verified", done: order.paymentStatus === "paid" || historyStatuses.has("confirmed"), at: statusHistory.find((h) => h.status === "confirmed")?.changedAt },
+    { label: "Shipped", done: historyStatuses.has("shipped") || order.status === "delivered", at: statusHistory.find((h) => h.status === "shipped")?.changedAt },
+    { label: "Delivered", done: order.status === "delivered", at: statusHistory.find((h) => h.status === "delivered")?.changedAt },
   ];
   const alreadyReviewed = (sellerReviews.data?.data ?? []).some((r) => {
     const reviewerId = typeof r.reviewerId === "string" ? r.reviewerId : r.reviewerId._id;
@@ -57,7 +58,9 @@ export function SellerOrderDetail({ id, viewer }: { id: string; viewer: "buyer" 
   const address =
     typeof order.shippingAddress === "string"
       ? order.shippingAddress
-      : [order.shippingAddress.name, order.shippingAddress.phone, order.shippingAddress.address, order.shippingAddress.city, order.shippingAddress.notes].filter(Boolean).join(", ");
+      : order.shippingAddress
+        ? [order.shippingAddress.name, order.shippingAddress.phone, order.shippingAddress.address, order.shippingAddress.city, order.shippingAddress.notes].filter(Boolean).join(", ")
+        : "—";
 
   const onReceipt = async () => {
     setReceiptBusy(true);

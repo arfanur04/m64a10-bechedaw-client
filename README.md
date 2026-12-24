@@ -18,18 +18,6 @@ Frontend for **Bechedaw.com**, a marketplace for pre-owned goods in Bangladesh (
 - **Bechedaw Assistant:** floating chat (`POST /assistant/chat`) with typing indicator and listing cards in replies.
 - **Design:** ink `#1D2B53`, marigold `#F5B700`, teal `#0F7B6C`, red `#B93348`, background `#F4F6F3`; Bricolage Grotesque headings + Hind Siliguri body via `next/font`; punched price-tag shape as the signature element. Layouts follow the screens in `design/`.
 
-## Test credentials
-
-Register each account in the app first (Better Auth), then run `npm run seed` in the **server** repo — it sets roles by email (and creates demo categories/listings). Password is chosen at signup; suggested:
-
-| Role   | Email                | Password     |
-| ------ | -------------------- | ------------ |
-| Admin  | `admin@bechedaw.com` | `Demo@1234`  |
-| Seller | `seller@bechedaw.com`| `Demo@1234`  |
-| Buyer  | `buyer@bechedaw.com` | `Demo@1234`  |
-
-> If the seed created the user documents first, register with a fresh email and adjust `ADMIN_EMAIL`/seed emails, or delete the seeded docs before registering those addresses. Stripe test card: `4242 4242 4242 4242`.
-
 ## Packages
 
 Runtime: `next` 16, `react` 19, `@heroui/react` + `@heroui/styles` 3, `better-auth` + `@better-auth/mongo-adapter`, `mongodb`, `@tanstack/react-query`, `react-hook-form`, `zod`, `@hookform/resolvers`, `motion`, `recharts`, `lucide-react`, `jspdf`. Dev: `typescript` (strict), `eslint` + `eslint-config-next`, `tailwindcss` 4 + `@tailwindcss/postcss`.

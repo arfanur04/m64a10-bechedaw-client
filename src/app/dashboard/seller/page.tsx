@@ -120,7 +120,7 @@ export default function SellerOverviewPage() {
       {recent.isLoading ? (
         <SkeletonTable rows={4} />
       ) : recent.data?.data.length ? (
-        <OrdersTable orders={recent.data.data} viewer="seller" detailBase="/dashboard/seller/sales" renderActions={(o) => <OrderActions order={o} viewer="seller" />} />
+        <OrdersTable orders={recent.data.data} viewer="seller" detailBase="/dashboard/seller/sales" renderActions={(o) => <OrderActions order={o} viewer="seller" detailBase="/dashboard/seller/sales" />} />
       ) : (
         <p className="rounded-2xl bg-white p-8 text-center text-ink-soft ring-1 ring-line">No sales yet. Create your first listing to get started.</p>
       )}

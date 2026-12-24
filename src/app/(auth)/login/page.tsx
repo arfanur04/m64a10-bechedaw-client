@@ -11,6 +11,7 @@ import { clearTokenCache } from "@/lib/api-client";
 import { loginSchema, type LoginInput } from "@/features/auth/schemas";
 import { postLoginPath } from "@/features/auth/redirect";
 import { Field, inputClass } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
 import { AppButton } from "@/components/ui/button";
 import { PriceTag } from "@/components/ui/price-tag";
 
@@ -76,7 +77,7 @@ function LoginForm() {
           <input id="login-email" type="email" suppressHydrationWarning autoComplete="email" placeholder="you@example.com" className={inputClass} {...register("email")} />
         </Field>
         <Field label="Password" htmlFor="login-password" error={errors.password?.message}>
-          <input id="login-password" type="password" autoComplete="current-password" placeholder="Your password" className={inputClass} {...register("password")} />
+          <PasswordInput id="login-password" autoComplete="current-password" placeholder="Your password" {...register("password")} />
         </Field>
         <AppButton type="submit" className="w-full" isPending={isSubmitting} isDisabled={isSubmitting}>
           Log in
@@ -86,9 +87,6 @@ function LoginForm() {
           <Link href="/register" className="font-semibold text-pine hover:underline">
             Create an account
           </Link>
-        </p>
-        <p className="rounded-xl bg-paper px-3 py-2 text-center text-xs text-ink-soft">
-          Demo accounts — buyer@bechedaw.com · seller@bechedaw.com · admin@bechedaw.com (password set at signup)
         </p>
       </form>
     </main>

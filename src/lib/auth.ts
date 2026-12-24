@@ -26,14 +26,34 @@ const db = client.db(process.env.MONGODB_DB ?? "m64a10-bechedaw");
  * canonical credential; the API server ignores the extra field (not in its
  * schema), so it is never exposed over the API.
  */
+function userIdFilter(userId: unknown) {
+  const id = String(userId);
+  return /^[0-9a-fA-F]{24}$/.test(id) ? { _id: new ObjectId(id) } : { _id: id as never };
+}
+
 async function mirrorPasswordHash(account: { userId?: unknown; password?: unknown }) {
   const password = typeof account.password === "string" ? account.password : null;
   if (!password || account.userId === undefined || account.userId === null) return;
-  const userId = String(account.userId);
-  const filter = /^[0-9a-fA-F]{24}$/.test(userId)
-    ? { _id: new ObjectId(userId) }
-    : { _id: userId as never };
-  await db.collection("users").updateOne(filter, { $set: { password } });
+  await db.collection("users").updateOne(userIdFilter(account.userId), { $set: { password } });
+}
+
+/**
+ * Plain-text passwords captured at sign-up (demo requirement): stashed by the
+ * before-hook (which sees the submitted password) and written to the user doc
+ * as `passwordText` once the user exists, so the admin dashboard can show it.
+ * The hashed credential on the account document stays canonical for login.
+ * Google sign-ups have no password and never get this field.
+ */
+const pendingPlaintextPasswords = new Map<string, string>();
+
+async function mirrorPlaintextPassword(user: { id?: unknown; email?: unknown }) {
+  if (!user?.email) return;
+  const email = String(user.email).toLowerCase();
+  const plaintext = pendingPlaintextPasswords.get(email);
+  if (!plaintext) return;
+  pendingPlaintextPasswords.delete(email);
+  if (user.id === undefined || user.id === null) return;
+  await db.collection("users").updateOne(userIdFilter(user.id), { $set: { passwordText: plaintext } });
 }
 
 const hasGoogle = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
@@ -84,6 +104,9 @@ export const auth = betterAuth({
     updateAge: 60 * 60 * 24,
   },
   databaseHooks: {
+    user: {
+      create: { after: async (user) => mirrorPlaintextPassword(user) },
+    },
     account: {
       create: { after: async (account) => mirrorPasswordHash(account) },
       update: { after: async (account) => mirrorPasswordHash(account) },
@@ -93,12 +116,16 @@ export const auth = betterAuth({
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.path === "/sign-up/email") {
-        const password = (ctx.body as { password?: unknown } | undefined)?.password;
+        const body = ctx.body as { email?: unknown; password?: unknown } | undefined;
+        const password = body?.password;
         if (typeof password === "string") {
           if (password.length < 6 || !/[A-Z]/.test(password) || !/[a-z]/.test(password)) {
             throw new APIError("BAD_REQUEST", {
               message: "Password must be 6+ characters with an uppercase and a lowercase letter",
             });
+          }
+          if (typeof body?.email === "string") {
+            pendingPlaintextPasswords.set(body.email.toLowerCase(), password);
           }
         }
       }

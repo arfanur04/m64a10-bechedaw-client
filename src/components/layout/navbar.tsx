@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
 import { toast } from "@heroui/react";
 import { signOut, useSession } from "@/lib/auth-client";
@@ -21,6 +21,12 @@ const LINKS = [
   { href: "/contact", label: "Contact" },
 ];
 
+const ROLE_BADGES: Record<string, { label: string; className: string }> = {
+  admin: { label: "Admin", className: "bg-rosewood/10 text-rosewood ring-rosewood/30" },
+  seller: { label: "Seller", className: "bg-marigold/20 text-marigold-dark ring-marigold/50" },
+  user: { label: "Buyer", className: "bg-pine/10 text-pine ring-pine/30" },
+};
+
 export function dashboardPathForRole(role: string | undefined): string {
   if (role === "admin") return "/dashboard/admin";
   if (role === "seller") return "/dashboard/seller";
@@ -29,9 +35,23 @@ export function dashboardPathForRole(role: string | undefined): string {
 
 export function Navbar() {
   const router = useRouter();
+  const pathname = usePathname() ?? "";
+  const isLinkActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
   const { data: session } = useSession();
   const { data: me } = useMe();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Close the account menu on outside click/touch (pointerdown covers both).
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [menuOpen]);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState("");
   const user = session?.user;
@@ -58,6 +78,8 @@ export function Navbar() {
     router.refresh();
   };
 
+  // Role badge in the navbar (dashboard pages already show the account type).
+  const roleBadge = user && role && !pathname.startsWith("/dashboard") ? ROLE_BADGES[role] : undefined;
   const avatarUrl = me?.profileImage ?? me?.image ?? user?.image ?? undefined;
   const displayName = me?.name ?? user?.name ?? "Account";
 
@@ -67,7 +89,17 @@ export function Navbar() {
         <Logo />
         <nav className="ml-4 hidden items-center gap-5 lg:flex" aria-label="Primary">
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="text-[15px] font-medium text-ink-soft transition hover:text-ink">
+            <Link
+              key={l.href}
+              href={l.href}
+              aria-current={isLinkActive(l.href) ? "page" : undefined}
+              className={cn(
+                "relative text-[15px] font-medium transition after:absolute after:-bottom-1 after:left-0 after:h-[2px] after:w-full after:origin-left after:scale-x-0 after:bg-marigold after:transition-transform after:duration-300",
+                isLinkActive(l.href)
+                  ? "font-semibold text-marigold after:scale-x-100"
+                  : "text-ink-soft hover:text-ink hover:after:scale-x-100",
+              )}
+            >
               {l.label}
             </Link>
           ))}
@@ -96,8 +128,13 @@ export function Navbar() {
             </>
           ) : (
             <>
+              {roleBadge ? (
+                <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1", roleBadge.className)}>
+                  {roleBadge.label}
+                </span>
+              ) : null}
               <NotificationsBell role={role} />
-              <div className="relative">
+              <div className="relative" ref={menuRef}>
                 <button
                   type="button"
                   aria-label="Account menu"
@@ -115,7 +152,6 @@ export function Navbar() {
                 </button>
                 {menuOpen ? (
                   <>
-                    <button type="button" aria-label="Close menu" className="fixed inset-0 z-40 cursor-default" onClick={() => setMenuOpen(false)} />
                     <div role="menu" className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl bg-white py-2 shadow-xl ring-1 ring-line">
                       <p className="px-4 pt-2 pb-1 text-sm font-semibold">{displayName}</p>
                       <p className="px-4 pb-2 text-xs text-ink-soft capitalize">{role?.replace("-", " ") ?? "user"}</p>
@@ -164,7 +200,16 @@ export function Navbar() {
           </form>
           <nav className="grid gap-1" aria-label="Mobile">
             {LINKS.map((l) => (
-              <Link key={l.href} href={l.href} onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-2.5 font-medium hover:bg-paper">
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-current={isLinkActive(l.href) ? "page" : undefined}
+                onClick={() => setMobileOpen(false)}
+                className={cn(
+                  "relative rounded-xl px-3 py-2.5 font-medium transition hover:bg-paper after:absolute after:left-3 after:right-3 after:bottom-1 after:h-[2px] after:origin-left after:scale-x-0 after:bg-marigold after:transition-transform after:duration-300",
+                  isLinkActive(l.href) ? "font-semibold text-marigold after:scale-x-100" : "hover:after:scale-x-100",
+                )}
+              >
                 {l.label}
               </Link>
             ))}

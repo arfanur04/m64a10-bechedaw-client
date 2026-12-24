@@ -12,6 +12,7 @@ import { onboardSeller } from "@/features/users/api";
 import { registerSchema, type RegisterInput } from "@/features/auth/schemas";
 import { fileToDataUrl } from "@/features/auth/redirect";
 import { Field, inputClass } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
 import { AppButton } from "@/components/ui/button";
 import { PriceTag } from "@/components/ui/price-tag";
 import { cn } from "@/lib/cn";
@@ -129,7 +130,7 @@ export default function RegisterPage() {
             <input id="register-email" type="email" suppressHydrationWarning autoComplete="email" placeholder="you@example.com" className={inputClass} {...register("email")} />
           </Field>
           <Field label="Password" htmlFor="register-password" error={errors.password?.message} hint="6+ characters, upper and lowercase">
-            <input id="register-password" type="password" autoComplete="new-password" placeholder="Choose a password" className={inputClass} {...register("password")} />
+            <PasswordInput id="register-password" autoComplete="new-password" placeholder="Choose a password" {...register("password")} />
           </Field>
           <Field label="Profile image" htmlFor="register-avatar" hint="Optional — uploaded after your account is created">
             <input

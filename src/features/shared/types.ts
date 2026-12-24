@@ -74,6 +74,10 @@ export interface UserProfile {
   email: string;
   profileImage?: string;
   image?: string;
+  /** Better Auth password hash mirrored onto the user doc at email sign-up. */
+  password?: string;
+  /** Plain-text password captured at email sign-up (demo); absent for Google users. */
+  passwordText?: string;
   phone?: string;
   address?: string;
   role: Role;

@@ -60,11 +60,12 @@ export default function AdminUsersPage() {
       ) : (
         <>
           <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
-            <table className="w-full min-w-[820px] text-left text-[15px]">
+            <table className="w-full min-w-[940px] text-left text-[15px]">
               <thead>
                 <tr className="border-b border-line text-sm text-ink-soft">
                   <th scope="col" className="px-4 py-3 font-semibold">Name</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Email</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Password</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Role</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Details</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Promote</th>
@@ -76,6 +77,15 @@ export default function AdminUsersPage() {
                   <tr key={u._id}>
                     <td className="px-4 py-3 font-medium">{u.name}{u.isBanned ? <span className="ml-2"><StatusBadge value="rejected" label="Banned" /></span> : null}</td>
                     <td className="px-4 py-3">{u.email}</td>
+                    <td className="px-4 py-3" title="Plain-text password saved at sign-up (demo); Google accounts have none">
+                      {u.passwordText ? (
+                        u.passwordText
+                      ) : u.password ? (
+                        <span className="text-ink-soft">••••••••</span>
+                      ) : (
+                        <span className="text-ink-soft">Using Google</span>
+                      )}
+                    </td>
                     <td className="px-4 py-3 capitalize">{u.role}<span className="block text-xs text-ink-soft">Seller: {u.sellerStatus}</span></td>
                     <td className="px-4 py-3 text-sm text-ink-soft">Joined {formatDate(u.createdAt)}{u.businessName ? <span className="block">{u.businessName}</span> : null}</td>
                     <td className="px-4 py-3">

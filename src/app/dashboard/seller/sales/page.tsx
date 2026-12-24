@@ -44,7 +44,7 @@ export default function SellerSalesPage() {
         <EmptyState title="No sales found" description="Sales matching this filter will appear here once buyers order your listings." />
       ) : (
         <>
-          <OrdersTable orders={orders} viewer="seller" detailBase="/dashboard/seller/sales" renderActions={(o) => <OrderActions order={o} viewer="seller" />} />
+          <OrdersTable orders={orders} viewer="seller" detailBase="/dashboard/seller/sales" renderActions={(o) => <OrderActions order={o} viewer="seller" detailBase="/dashboard/seller/sales" />} />
           {data ? <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPage={setPage} /> : null}
         </>
       )}
