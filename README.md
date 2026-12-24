@@ -2,13 +2,15 @@
 
 Frontend for **Bechedaw.com**, a marketplace for pre-owned goods in Bangladesh (prices in BDT, shown as ৳). Built with Next.js (App Router), TypeScript, HeroUI v3, Tailwind CSS v4 and Better Auth. The marketplace API is a separate Express + TypeScript server (`../m64a10-bechedaw-server`); this app runs **Better Auth** (MongoDB adapter + JWT plugin) and talks to the API with the Better Auth JWT (`Authorization: Bearer …`).
 
-- **Live URL:** _TODO — set after the first Vercel deployment (the deployed URL of this app)._
-- **API base URL:** `<NEXT_PUBLIC_API_URL>/api/v1` (local default `http://localhost:5000/api/v1`)
+- **Live Client API:**  — <https://m64a10-bechedaw-client.vercel.app>
+- **Live Server API:**  — <https://m64a10-bechedaw-server.vercel.app/api/v1>
+- **Client repo:**  — <https://github.com/arfanur04/m64a10-bechedaw-client>
+- **Server repo:**  — <https://github.com/arfanur04/m64a10-bechedaw-server>
 
 ## Features
 
 - **Public:** home (featured listings, popular categories, how it works, testimonials, seller CTA), listings with URL-synced search/filter/sort/pagination, listing details with wishlist and seller reviews, categories, about/contact/terms, 404 and unauthorized pages.
-- **Auth:** email + password (6+ chars with upper- and lowercase, checked on client *and* server), optional Google login (shown only when configured), Buy/Sell choice at registration — “Sell” calls the API onboarding endpoint and lands on the pending-seller status page. Profile photo is uploaded after signup via Better Auth (the API has no avatar file endpoint; a profile-image URL field syncs to `PATCH /users/me`). Passwords are hashed by Better Auth (stored on the `account` credential document, never plaintext) and the hash is mirrored onto the `users` document’s `password` field so it is visible in MongoDB Atlas.
+- **Auth:** email + password (6+ chars with upper- and lowercase, checked on client _and_ server), optional Google login (shown only when configured), Buy/Sell choice at registration — “Sell” calls the API onboarding endpoint and lands on the pending-seller status page. Profile photo is uploaded after signup via Better Auth (the API has no avatar file endpoint; a profile-image URL field syncs to `PATCH /users/me`). Passwords are hashed by Better Auth (stored on the `account` credential document, never plaintext) and the hash is mirrored onto the `users` document’s `password` field so it is visible in MongoDB Atlas.
 - **Route protection:** dashboard layouts check the session on the server, so refreshing a private page never bounces a logged-in user to login. Wrong role → `/unauthorized`. Pending sellers see a status page.
 - **Checkout:** sends only `listingId` + shipping address, redirects to the Stripe Checkout URL from the API; success/cancel pages read the live order status from the API. PDF receipts (`jspdf`) from `GET /orders/:id/receipt`.
 - **Buyer dashboard:** overview (stats + charts), orders with cancel/deliver/refund-request, order detail with timeline and receipt, reviews (one per delivered order), become-seller application (incl. private NID upload), profile.
