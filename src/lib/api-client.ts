@@ -21,30 +21,52 @@ interface Envelope<T> {
 
 let cachedToken: { token: string; fetchedAt: number } | null = null;
 const TOKEN_TTL_MS = 10 * 60 * 1000;
+// The session cookie is HttpOnly, so login state can't be detected via
+// document.cookie. Instead, failed token lookups (guests) are negatively
+// cached briefly so public pages don't hit the token endpoint repeatedly,
+// and concurrent callers share a single in-flight token request.
+const GUEST_TOKEN_TTL_MS = 30 * 1000;
+let guestUntil = 0;
+let tokenInFlight: Promise<string | null> | null = null;
 
-async function getToken(force = false): Promise<string | null> {
-  if (typeof window === "undefined") return null;
-  // Guests have no session cookie — skip the token endpoint entirely
-  // (avoids a noisy 401 on every public page).
-  if (!force && !document.cookie.includes("session_token")) return null;
-  if (!force && cachedToken && Date.now() - cachedToken.fetchedAt < TOKEN_TTL_MS) {
-    return cachedToken.token;
-  }
+async function fetchTokenFromEndpoint(): Promise<string | null> {
   try {
     const { data, error } = await authClient.token();
-    if (error || !data?.token) {
-      cachedToken = null;
-      return null;
-    }
-    cachedToken = { token: data.token, fetchedAt: Date.now() };
+    if (error || !data?.token) return null;
     return data.token;
   } catch {
     return null;
   }
 }
 
+async function getToken(force = false): Promise<string | null> {
+  if (typeof window === "undefined") return null;
+  if (!force && cachedToken && Date.now() - cachedToken.fetchedAt < TOKEN_TTL_MS) {
+    return cachedToken.token;
+  }
+  if (!force && Date.now() < guestUntil) return null;
+  if (tokenInFlight) return tokenInFlight;
+  tokenInFlight = (async () => {
+    const token = await fetchTokenFromEndpoint();
+    if (token) {
+      cachedToken = { token, fetchedAt: Date.now() };
+      guestUntil = 0;
+    } else {
+      cachedToken = null;
+      guestUntil = Date.now() + GUEST_TOKEN_TTL_MS;
+    }
+    return token;
+  })();
+  try {
+    return await tokenInFlight;
+  } finally {
+    tokenInFlight = null;
+  }
+}
+
 export function clearTokenCache() {
   cachedToken = null;
+  guestUntil = 0;
 }
 
 export interface RequestOptions {
