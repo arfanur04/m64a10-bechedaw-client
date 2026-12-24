@@ -2,27 +2,21 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Eye, MapPin, Package, Star } from "lucide-react";
+import { Eye, MapPin, Star } from "lucide-react";
 import type { Listing } from "@/features/shared/types";
 import { listingCategoryName, listingSeller } from "@/features/shared/types";
 import { conditionLabel, formatBDT } from "@/lib/format";
-import { needsUnoptimized } from "@/lib/image-utils";
+import { needsUnoptimized, resolveListingImage } from "@/lib/image-utils";
 import { PriceTag } from "@/components/ui/price-tag";
 import { StatusBadge } from "@/components/ui/status-badge";
 
-export function ListingCard({ listing }: { listing: Listing }) {
-  const image = listing.images?.[0];
+export function ListingCard({ listing, eager = false }: { listing: Listing; eager?: boolean }) {
+  const image = resolveListingImage(listing.images, listing.title, listingCategoryName(listing));
   const seller = listingSeller(listing);
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-line transition hover:shadow-md">
       <div className="relative aspect-[4/3] shrink-0 overflow-hidden bg-paper">
-        {image ? (
-          <Image src={image} alt={listing.title} fill unoptimized={needsUnoptimized(image)} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="object-cover" />
-        ) : (
-          <span className="flex h-full w-full items-center justify-center text-ink/25">
-            <Package className="h-14 w-14" aria-hidden />
-          </span>
-        )}
+        <Image src={image} alt={listing.title} fill unoptimized={needsUnoptimized(image)} loading={eager ? "eager" : undefined} fetchPriority={eager ? "high" : undefined} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="object-cover" />
         <span className="absolute top-3 left-3">
           <PriceTag>{formatBDT(listing.price)}</PriceTag>
         </span>

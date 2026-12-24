@@ -185,8 +185,8 @@ export function ListingsBrowser({ presetCategoryId, defaultTitle = "Browse listi
           ) : (
             <>
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {data.data.map((l) => (
-                  <ListingCard key={l._id} listing={l} />
+                {data.data.map((l, i) => (
+                  <ListingCard key={l._id} listing={l} eager={i < 4} />
                 ))}
               </div>
               <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPage={onPage} />

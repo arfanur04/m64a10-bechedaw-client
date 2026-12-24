@@ -19,7 +19,7 @@ import { AppButton } from "@/components/ui/button";
 import { useSession } from "@/lib/auth-client";
 import { conditionLabel, formatBDT, formatDate } from "@/lib/format";
 import { cn } from "@/lib/cn";
-import { needsUnoptimized } from "@/lib/image-utils";
+import { fallbackListingImage, isPlaceholderImage, needsUnoptimized } from "@/lib/image-utils";
 
 export default function ListingDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -87,7 +87,8 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
     );
   }
 
-  const images = listing.images?.length ? listing.images : [];
+  const realImages = (listing.images ?? []).filter((src) => !isPlaceholderImage(src));
+  const images = realImages.length ? realImages : [fallbackListingImage(listing.title, listingCategoryName(listing))];
   const mainImage = images[selected] ?? images[0];
 
   return (
@@ -96,7 +97,7 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
         <div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-paper ring-1 ring-line">
             {mainImage ? (
-              <Image src={mainImage} alt={listing.title} fill priority unoptimized={needsUnoptimized(mainImage)} sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+              <Image src={mainImage} alt={listing.title} fill preload fetchPriority="high" unoptimized={needsUnoptimized(mainImage)} sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
             ) : (
               <span className="flex h-full w-full items-center justify-center text-ink/25">
                 <Package className="h-20 w-20" aria-hidden />

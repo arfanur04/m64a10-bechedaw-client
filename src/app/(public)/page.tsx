@@ -126,8 +126,8 @@ export default function HomePage() {
           <EmptyState title="No featured listings yet" description="Check back soon — new checked items are added by verified sellers." actionLabel="Browse all listings" onAction={() => router.push("/listings")} />
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {featured.data.data.map((l) => (
-              <ListingCard key={l._id} listing={l} />
+            {featured.data.data.map((l, i) => (
+              <ListingCard key={l._id} listing={l} eager={i < 4} />
             ))}
           </div>
         )}
