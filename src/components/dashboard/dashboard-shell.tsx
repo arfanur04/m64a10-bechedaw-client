@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
@@ -29,6 +30,31 @@ interface DashboardShellProps {
 export function DashboardShell({ navItems, accountLabel, userName, userEmail, avatarUrl, role, children }: DashboardShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Close the account menu on outside click/touch (pointerdown covers both).
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [menuOpen]);
+
+  const dashboardPath = role === "admin" ? "/dashboard/admin" : role === "seller" ? "/dashboard/seller" : "/dashboard/user";
+  const ordersPath =
+    role === "admin" ? "/dashboard/admin/orders" : role === "seller" ? "/dashboard/seller/purchases" : "/dashboard/user/orders";
+  const ordersLabel = role === "admin" ? "Orders" : role === "seller" ? "My purchases" : "My orders";
+  const profilePath =
+    role === "admin" ? "/dashboard/admin/profile" : role === "seller" ? "/dashboard/seller/profile" : "/dashboard/user/profile";
+  const menuItems = [
+    { href: dashboardPath, label: "Dashboard" },
+    ...(role === "seller" ? [{ href: "/dashboard/seller/listings", label: "My listings" }] : []),
+    { href: ordersPath, label: ordersLabel },
+    { href: profilePath, label: "Profile" },
+  ];
 
   const onLogout = async () => {
     await signOut();
@@ -94,19 +120,40 @@ export function DashboardShell({ navItems, accountLabel, userName, userEmail, av
           </div>
           <div className="ml-auto flex items-center gap-3">
             <NotificationsBell role={role} />
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-ink font-heading text-sm font-bold text-marigold">
+            <div className="relative flex items-center gap-2.5" ref={menuRef}>
+              <button
+                type="button"
+                aria-label="Account menu"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((v) => !v)}
+                className="flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-ink font-heading text-sm font-bold text-marigold"
+              >
                 {avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={avatarUrl} alt={userName} className="h-full w-full object-cover" />
                 ) : (
                   userName.slice(0, 1).toUpperCase()
                 )}
-              </span>
+              </button>
               <span className="hidden leading-tight sm:block">
                 <span className="block max-w-[160px] truncate text-sm font-semibold">{userName}</span>
                 <span className="block text-xs text-ink-soft">{accountLabel}</span>
               </span>
+              {menuOpen ? (
+                <div role="menu" className="absolute top-full right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl bg-white py-2 shadow-xl ring-1 ring-line">
+                  <p className="px-4 pt-2 pb-1 text-sm font-semibold">{userName}</p>
+                  <p className="px-4 pb-2 text-xs text-ink-soft">{userEmail ?? accountLabel}</p>
+                  {menuItems.map((item) => (
+                    <Link key={`${item.href}-${item.label}`} href={item.href} role="menuitem" onClick={() => setMenuOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-paper">
+                      {item.label}
+                    </Link>
+                  ))}
+                  <button type="button" role="menuitem" onClick={onLogout} className="block w-full px-4 py-2 text-left text-[15px] text-rosewood hover:bg-paper">
+                    Log out
+                  </button>
+                </div>
+              ) : null}
             </div>
           </div>
         </header>

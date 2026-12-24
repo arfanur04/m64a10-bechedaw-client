@@ -28,6 +28,7 @@ export function resolveNotificationLink(link: string | undefined, role: string |
   }
   if (link === "/orders") return role === "seller" ? "/dashboard/seller/sales" : "/dashboard/user/orders";
   if (link.startsWith("/sellers/")) return "/listings";
-  if (link.startsWith("/profile")) return "/dashboard/user/profile";
+  if (link.startsWith("/profile"))
+    return role === "admin" ? "/dashboard/admin/profile" : role === "seller" ? "/dashboard/seller/profile" : "/dashboard/user/profile";
   return link;
 }

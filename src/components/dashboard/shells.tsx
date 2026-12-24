@@ -77,6 +77,7 @@ export function AdminDashboardShell(props: ShellProps) {
         { href: "/dashboard/admin/orders", label: "Orders", icon: <ClipboardList className={iconClass} aria-hidden /> },
         { href: "/dashboard/admin/transactions", label: "Transactions", icon: <Wallet className={iconClass} aria-hidden /> },
         { href: "/dashboard/admin/reviews", label: "Reviews", icon: <MessageSquare className={iconClass} aria-hidden /> },
+        { href: "/dashboard/admin/profile", label: "Profile", icon: <UserRound className={iconClass} aria-hidden /> },
       ]}
     />
   );

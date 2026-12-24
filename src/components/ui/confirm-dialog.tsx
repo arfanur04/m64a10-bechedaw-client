@@ -25,8 +25,11 @@ export function ConfirmDialog({
   onConfirm,
 }: ConfirmDialogProps) {
   return (
-    <Modal>
-      <Modal.Backdrop isOpen={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Modal isOpen={isOpen} onOpenChange={(open) => !open && onClose()}>
+      {/* DialogTrigger requires a pressable trigger child; this dialog is
+          controlled by the parent, so the trigger itself stays hidden. */}
+      <Modal.Trigger className="hidden" aria-hidden tabIndex={-1} />
+      <Modal.Backdrop>
         <Modal.Container>
           <Modal.Dialog>
             <Modal.Header>

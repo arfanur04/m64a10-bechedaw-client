@@ -1,10 +1,24 @@
+"use client";
+
+import type { MouseEvent } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Tag } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export function Logo({ dark = false, className }: { dark?: boolean; className?: string }) {
+  const pathname = usePathname();
+
+  // Already on the home page: smooth-scroll to the top instead of re-navigating.
+  const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (pathname !== "/") return;
+    e.preventDefault();
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  };
+
   return (
-    <Link href="/" className={cn("inline-flex items-center gap-2", className)} aria-label="Bechedaw.com home">
+    <Link href="/" onClick={onClick} className={cn("inline-flex items-center gap-2", className)} aria-label="Bechedaw.com home">
       <span className="price-tag-shape inline-flex h-9 items-center bg-marigold pr-3 pl-2.5 text-ink">
         <Tag className="h-4.5 w-4.5" aria-hidden />
       </span>
