@@ -11,7 +11,7 @@ import { sellerApplicationSchema, type SellerApplicationInput } from "@/features
 import { Field, inputClass } from "@/components/ui/field";
 import { AppButton } from "@/components/ui/button";
 import { CancelApplicationButton } from "@/components/dashboard/cancel-application";
-import { NidViewButton } from "@/components/dashboard/nid-view-button";
+import { NidThumbnail } from "@/components/dashboard/nid-thumbnail";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatDate } from "@/lib/format";
 
@@ -72,7 +72,7 @@ export function SellerApplicationForm({ onSubmitted }: { onSubmitted?: () => voi
                 <span className="font-medium">{a.businessName}</span>
                 <StatusBadge value={a.status} />
                 {a.status === "pending" ? <CancelApplicationButton applicationId={a._id} businessName={a.businessName} /> : null}
-                {a.hasNidDocument ? <NidViewButton applicationId={a._id} /> : null}
+                {a.hasNidDocument ? <NidThumbnail applicationId={a._id} name={a.businessName} /> : null}
                 <span className="ml-auto text-sm text-ink-soft">{formatDate(a.createdAt)}</span>
               </li>
             ))}

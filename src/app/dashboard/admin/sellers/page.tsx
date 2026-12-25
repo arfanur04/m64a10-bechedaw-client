@@ -13,7 +13,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { AppButton } from "@/components/ui/button";
 import { apiErrorMessage } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
-import { NidViewButton } from "@/components/dashboard/nid-view-button";
+import { NidThumbnail } from "@/components/dashboard/nid-thumbnail";
 
 export default function AdminSellersPage() {
   const queryClient = useQueryClient();
@@ -133,7 +133,7 @@ export default function AdminSellersPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">{formatDate(a.createdAt)}</td>
-                    <td className="px-4 py-3">{a.hasNidDocument ? <NidViewButton applicationId={a._id} /> : <span className="text-ink-soft">—</span>}</td>
+                    <td className="px-4 py-3">{a.hasNidDocument ? <NidThumbnail applicationId={a._id} name={a.businessName} /> : <span className="text-ink-soft">—</span>}</td>
                     <td className="px-4 py-3">
                       <span className="flex flex-wrap items-center gap-2">
                         <AppButton size="sm" variant="danger" onPress={() => setDecision({ id: a._id, business: a.businessName, value: "deleted" })}>Delete</AppButton>
