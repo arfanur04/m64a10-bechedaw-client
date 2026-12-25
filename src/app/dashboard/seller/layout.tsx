@@ -1,12 +1,23 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Clock } from "lucide-react";
-import { requireDashboardRole } from "@/lib/session";
+import { getServerSessionUser } from "@/lib/session";
 import { SellerDashboardShell } from "@/components/dashboard/shells";
 import { PriceTag } from "@/components/ui/price-tag";
 
 export default async function SellerDashboardLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireDashboardRole("seller");
-  const sellerStatus = (user as { sellerStatus?: string }).sellerStatus ?? "pending";
+  const user = await getServerSessionUser();
+  if (!user) redirect("/login");
+
+  const role = (user as { role?: string }).role;
+  const sellerStatus = (user as { sellerStatus?: string }).sellerStatus ?? "none";
+
+  if (role === "admin") redirect("/unauthorized");
+  // Form applicants stay buyers until approved — send them to their status page.
+  if (role !== "seller") redirect("/dashboard/user/become-seller");
+
+  // Sell-at-registration accounts (role=seller, not yet approved) see the
+  // pending status page here and get no seller features.
   if (sellerStatus !== "approved") {
     return (
       <SellerDashboardShell userName={user.name} userEmail={user.email} avatarUrl={user.image ?? undefined}>
@@ -33,6 +44,7 @@ export default async function SellerDashboardLayout({ children }: { children: Re
       </SellerDashboardShell>
     );
   }
+
   return (
     <SellerDashboardShell userName={user.name} userEmail={user.email} avatarUrl={user.image ?? undefined}>
       {children}
