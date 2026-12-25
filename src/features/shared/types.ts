@@ -206,6 +206,7 @@ export interface SellerApplication {
   nidOrDocument?: string;
   nidPublicId?: string;
   status: "pending" | "approved" | "rejected";
+  source?: "register" | "apply";
   reviewedBy?: string;
   reviewedAt?: string;
   /** Soft-deleted applications are excluded from lists server-side. */

@@ -25,7 +25,7 @@ export function setUserRole(id: string, role: Role) {
 export function fetchSellerApplications(params: Query = {}) {
   return api.get<SellerApplication[]>("/admin/seller-applications", params);
 }
-export function reviewSellerApplication(id: string, decision: "approved" | "rejected") {
+export function reviewSellerApplication(id: string, decision: "approved" | "rejected" | "pending") {
   return api.patch<SellerApplication>(`/admin/seller-applications/${id}/review`, { decision });
 }
 export function deleteSellerApplication(id: string) {

@@ -18,7 +18,7 @@ export default function AdminSellersPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
-  const [decision, setDecision] = useState<{ id: string; business: string; value: "approved" | "rejected" | "deleted" } | null>(null);
+  const [decision, setDecision] = useState<{ id: string; business: string; value: "approved" | "rejected" | "pending" | "deleted" } | null>(null);
   const [banTarget, setBanTarget] = useState<{ userId: string; name: string; banned: boolean } | null>(null);
 
   const { data: applications, isLoading, isError, refetch } = useSellerApplications({ search: search || undefined, status: status || undefined });
@@ -30,9 +30,9 @@ export default function AdminSellersPage() {
   }, [usersQuery.data]);
 
   const reviewMutation = useMutation({
-    mutationFn: (v: { id: string; decision: "approved" | "rejected" }) => reviewSellerApplication(v.id, v.decision),
+    mutationFn: (v: { id: string; decision: "approved" | "rejected" | "pending" }) => reviewSellerApplication(v.id, v.decision),
     onSuccess: (_d, v) => {
-      toast.success(v.decision === "approved" ? "Seller approved" : "Application rejected");
+      toast.success(v.decision === "approved" ? "Seller approved" : v.decision === "rejected" ? "Application rejected" : "Application reopened");
       queryClient.invalidateQueries({ queryKey: ["admin", "seller-applications"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
     },
@@ -54,6 +54,20 @@ export default function AdminSellersPage() {
   });
 
   const rows = applications ?? [];
+
+  // Confirm before access-removing changes (approved -> anything else) and before
+  // any move to Rejected. The select is controlled by server data, so a cancelled
+  // or failed change snaps back to the old value automatically.
+  const onStatusChange = (a: { _id: string; businessName: string; status: string }, next: string) => {
+    if (next === a.status) return;
+    const value = next as "approved" | "rejected" | "pending";
+    const removesAccess = a.status === "approved" && next !== "approved";
+    if (next === "rejected" || removesAccess) {
+      setDecision({ id: a._id, business: a.businessName, value });
+    } else {
+      reviewMutation.mutate({ id: a._id, decision: value });
+    }
+  };
 
   return (
     <div>
@@ -103,9 +117,18 @@ export default function AdminSellersPage() {
                     <td className="px-4 py-3"><StatusBadge value={a.status} />{owner?.isBanned ? <span className="ml-2"><StatusBadge value="rejected" label="Banned" /></span> : null}</td>
                     <td className="px-4 py-3 whitespace-nowrap">{formatDate(a.createdAt)}</td>
                     <td className="px-4 py-3">
-                      <span className="flex flex-wrap gap-2">
-                        {a.status !== "approved" ? <AppButton size="sm" onPress={() => setDecision({ id: a._id, business: a.businessName, value: "approved" })}>Approve</AppButton> : null}
-                        {a.status !== "rejected" ? <AppButton size="sm" variant="danger" onPress={() => setDecision({ id: a._id, business: a.businessName, value: "rejected" })}>Reject</AppButton> : null}
+                      <span className="flex flex-wrap items-center gap-2">
+                        <select
+                          value={a.status}
+                          disabled={reviewMutation.isPending}
+                          onChange={(e) => onStatusChange(a, e.target.value)}
+                          className="h-9 rounded-lg border border-line bg-white px-2 text-sm"
+                          aria-label={`Status for ${a.businessName}`}
+                        >
+                          <option value="pending">Pending</option>
+                          <option value="approved">Approved</option>
+                          <option value="rejected">Rejected</option>
+                        </select>
                         <AppButton size="sm" variant="danger" onPress={() => setDecision({ id: a._id, business: a.businessName, value: "deleted" })}>Delete</AppButton>
                         {a.status === "approved" && owner ? (
                           owner.isBanned ? (
@@ -128,15 +151,17 @@ export default function AdminSellersPage() {
       )}
       <ConfirmDialog
         isOpen={Boolean(decision)}
-        title={decision?.value === "approved" ? "Approve this seller?" : decision?.value === "rejected" ? "Reject this application?" : "Delete this application?"}
+        title={decision?.value === "approved" ? "Approve this seller?" : decision?.value === "rejected" ? "Reject this application?" : decision?.value === "pending" ? "Reopen this application?" : "Delete this application?"}
         description={
           decision?.value === "approved"
             ? `${decision?.business} will become an approved seller and can list items.`
             : decision?.value === "rejected"
               ? `${decision?.business} will not be able to sell on Bechedaw.`
-              : `${decision?.business} will be removed from seller applications and its owner will become a buyer again (they can apply later).`
+              : decision?.value === "pending"
+                ? `${decision?.business} will move back to pending review and lose seller access. The owner will be notified.`
+                : `${decision?.business} will be removed from seller applications and its owner will become a buyer again (they can apply later).`
         }
-        confirmLabel={decision?.value === "approved" ? "Approve seller" : decision?.value === "rejected" ? "Reject application" : "Delete application"}
+        confirmLabel={decision?.value === "approved" ? "Approve seller" : decision?.value === "rejected" ? "Reject application" : decision?.value === "pending" ? "Reopen application" : "Delete application"}
         danger={decision?.value !== "approved"}
         isPending={decision?.value === "deleted" ? deleteMutation.isPending : reviewMutation.isPending}
         onClose={() => setDecision(null)}
