@@ -8,9 +8,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "@heroui/react";
 import { authClient, signUp } from "@/lib/auth-client";
 import { clearTokenCache } from "@/lib/api-client";
-import { onboardSeller } from "@/features/users/api";
+import { onboardSeller, uploadAvatar } from "@/features/users/api";
 import { registerSchema, type RegisterInput } from "@/features/auth/schemas";
-import { fileToDataUrl } from "@/features/auth/redirect";
 import { Field, inputClass } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
 import { AppButton } from "@/components/ui/button";
@@ -50,12 +49,12 @@ export default function RegisterPage() {
     }
     clearTokenCache();
 
-    // Profile image is uploaded after the account exists (API has no avatar
-    // file endpoint; Better Auth stores the image on the user).
+    // Profile image is uploaded via the API (Cloudinary) after the account
+    // exists; only the short URL is stored — never a base64 data URL.
     if (avatar) {
       try {
-        const dataUrl = await fileToDataUrl(avatar);
-        await authClient.updateUser({ image: dataUrl });
+        const updated = await uploadAvatar(avatar);
+        if (updated.profileImage) await authClient.updateUser({ image: updated.profileImage });
       } catch {
         toast.warning("Profile photo skipped", { description: "Your account is ready — you can add a photo later in your profile." });
       }

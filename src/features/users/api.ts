@@ -18,6 +18,12 @@ export function updateProfile(body: UpdateProfileBody) {
   return api.patch<UserProfile>("/users/me", body);
 }
 
+export function uploadAvatar(file: File) {
+  const formData = new FormData();
+  formData.set("avatar", file);
+  return api.postForm<UserProfile>("/users/me/avatar", formData);
+}
+
 export function onboardSeller(body: {
   businessName?: string;
   businessDescription?: string;

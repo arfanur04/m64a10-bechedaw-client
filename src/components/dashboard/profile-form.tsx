@@ -8,8 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@heroui/react";
 import { authClient } from "@/lib/auth-client";
 import { useMe } from "@/features/users/hooks";
-import { updateProfile } from "@/features/users/api";
-import { fileToDataUrl } from "@/features/auth/redirect";
+import { updateProfile, uploadAvatar } from "@/features/users/api";
 import { profileSchema, type ProfileInput } from "@/features/shared/schemas";
 import { Field, inputClass } from "@/components/ui/field";
 import { useFilePreviewUrl } from "@/components/ui/file-preview";
@@ -55,10 +54,14 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
 
   const onSubmit = async (values: ProfileInput) => {
     try {
+      // Upload to Cloudinary via the API and store only the short URL —
+      // never a base64 data URL (it bloats every JWT -> 431 header errors).
+      let uploadedAvatarUrl: string | undefined;
       if (avatarFile) {
         try {
-          const dataUrl = await fileToDataUrl(avatarFile);
-          await authClient.updateUser({ image: dataUrl });
+          const updated = await uploadAvatar(avatarFile);
+          uploadedAvatarUrl = updated.profileImage;
+          if (uploadedAvatarUrl) await authClient.updateUser({ image: uploadedAvatarUrl });
         } catch {
           toast.warning("Photo not updated", { description: "Your other changes will still be saved." });
         }
@@ -69,6 +72,7 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
         address: values.address || undefined,
       };
       if (values.profileImage && /^https?:\/\//.test(values.profileImage)) body.profileImage = values.profileImage;
+      if (uploadedAvatarUrl) body.profileImage = uploadedAvatarUrl;
       if (seller) {
         body.businessName = values.businessName || undefined;
         body.businessDescription = values.businessDescription || undefined;
