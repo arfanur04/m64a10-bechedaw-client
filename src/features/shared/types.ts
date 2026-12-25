@@ -203,8 +203,8 @@ export interface SellerApplication {
   userId: string;
   businessName: string;
   businessDescription?: string;
-  nidOrDocument?: string;
-  nidPublicId?: string;
+  /** Server only exposes whether a document exists; viewing uses a signed URL. */
+  hasNidDocument?: boolean;
   status: "pending" | "approved" | "rejected";
   source?: "register" | "apply";
   reviewedBy?: string;

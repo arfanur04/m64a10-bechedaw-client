@@ -46,3 +46,7 @@ export function fetchMySellerApplications() {
 export function cancelSellerApplication(id: string) {
   return api.del<SellerApplication>(`/seller-applications/${id}`);
 }
+
+export function fetchApplicationNidUrl(id: string) {
+  return api.get<{ url: string }>(`/seller-applications/${id}/nid-url`);
+}

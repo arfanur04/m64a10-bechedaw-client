@@ -13,6 +13,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { AppButton } from "@/components/ui/button";
 import { apiErrorMessage } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
+import { NidViewButton } from "@/components/dashboard/nid-view-button";
 
 export default function AdminSellersPage() {
   const queryClient = useQueryClient();
@@ -93,13 +94,14 @@ export default function AdminSellersPage() {
         <EmptyState title="No applications found" description="Seller applications matching this filter will appear here." />
       ) : (
         <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
-          <table className="w-full min-w-[860px] text-left text-[15px]">
+          <table className="w-full min-w-[960px] text-left text-[15px]">
             <thead>
               <tr className="border-b border-line text-sm text-ink-soft">
                 <th scope="col" className="px-4 py-3 font-semibold">Business</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Owner</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Status</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Applied</th>
+                <th scope="col" className="px-4 py-3 font-semibold">NID</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Review</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Action</th>
               </tr>
@@ -131,6 +133,7 @@ export default function AdminSellersPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">{formatDate(a.createdAt)}</td>
+                    <td className="px-4 py-3">{a.hasNidDocument ? <NidViewButton applicationId={a._id} /> : <span className="text-ink-soft">—</span>}</td>
                     <td className="px-4 py-3">
                       <span className="flex flex-wrap items-center gap-2">
                         <AppButton size="sm" variant="danger" onPress={() => setDecision({ id: a._id, business: a.businessName, value: "deleted" })}>Delete</AppButton>
