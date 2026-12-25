@@ -25,7 +25,9 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
   const avatarFilePreview = useFilePreviewUrl(avatarFile);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const [avatarLightbox, setAvatarLightbox] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const clearAvatarFile = () => {
+    if (uploadingPhoto) return;
     setAvatarFile(null);
     if (avatarInputRef.current) avatarInputRef.current.value = "";
   };
@@ -33,8 +35,29 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<ProfileInput>({ resolver: zodResolver(profileSchema) });
+
+  // Upload-on-select: save the Cloudinary URL immediately (Save retries on failure).
+  const uploadNow = async (file: File) => {
+    setUploadingPhoto(true);
+    try {
+      const updated = await uploadAvatar(file);
+      const url = updated.profileImage;
+      if (url) {
+        await authClient.updateUser({ image: url });
+        setValue("profileImage", url);
+        toast.success("Photo updated");
+      }
+      await queryClient.invalidateQueries({ queryKey: ["users", "me"] });
+      clearAvatarFile();
+    } catch {
+      toast.danger("Photo not updated", { description: "Pick the photo again or press Save changes to retry." });
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   useEffect(() => {
     if (me) {
@@ -117,15 +140,27 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
               type="button"
               aria-label="Remove selected photo"
               title="Remove image"
+              disabled={uploadingPhoto}
               onClick={clearAvatarFile}
-              className="absolute -top-1.5 -right-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-white shadow transition hover:bg-rosewood"
+              className="absolute -top-1.5 -right-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-white shadow transition hover:bg-rosewood disabled:opacity-50"
             >
               <X className="h-3 w-3" aria-hidden />
             </button>
           ) : null}
         </span>
         <Field label="Change photo" htmlFor="profile-avatar" hint="Uploaded to your account photo">
-          <input id="profile-avatar" ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className={inputClass} onChange={(e) => setAvatarFile(e.target.files?.[0] ?? null)} />
+          <input
+            id="profile-avatar"
+            ref={avatarInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className={inputClass}
+            onChange={(e) => {
+              const file = e.target.files?.[0] ?? null;
+              setAvatarFile(file);
+              if (file) void uploadNow(file);
+            }}
+          />
         </Field>
         <span className="ml-auto flex gap-2">
           <StatusBadge value={me.role} label={me.role} />
