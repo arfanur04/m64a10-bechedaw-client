@@ -2,8 +2,8 @@
 
 Frontend for **Bechedaw.com**, a marketplace for pre-owned goods in Bangladesh (prices in BDT, shown as ৳). Built with Next.js (App Router), TypeScript, HeroUI v3, Tailwind CSS v4 and Better Auth. The marketplace API is a separate Express + TypeScript server (`../m64a10-bechedaw-server`); this app runs **Better Auth** (MongoDB adapter + JWT plugin) and talks to the API with the Better Auth JWT (`Authorization: Bearer …`).
 
-- **Live Client API:**  
-- **Live Server API:**  
+- **Live Client API:**  — <https://m64a10-bechedaw-client.vercel.app>
+- **Live Server API:**  — <https://m64a10-bechedaw-server.vercel.app/api/v1>
 - **Client repo:**  — <https://github.com/arfanur04/m64a10-bechedaw-client>
 - **Server repo:**  — <https://github.com/arfanur04/m64a10-bechedaw-server>
 
