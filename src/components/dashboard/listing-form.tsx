@@ -15,6 +15,7 @@ import { Field, inputClass } from "@/components/ui/field";
 import { AppButton } from "@/components/ui/button";
 import { apiErrorMessage } from "@/lib/errors";
 import { needsUnoptimized } from "@/lib/image-utils";
+import { useFilePreviewUrls } from "@/components/ui/file-preview";
 
 interface ListingFormProps {
   listing?: Listing;
@@ -24,6 +25,7 @@ export function ListingForm({ listing }: ListingFormProps) {
   const router = useRouter();
   const { data: categories, isLoading: catsLoading } = useCategories();
   const [files, setFiles] = useState<File[]>([]);
+  const filePreviews = useFilePreviewUrls(files);
   const isEdit = Boolean(listing);
 
   const {
@@ -115,6 +117,19 @@ export function ListingForm({ listing }: ListingFormProps) {
           }}
         />
       </Field>
+      {filePreviews.length ? (
+        <div>
+          <p className="mb-2 text-sm font-semibold">Selected photos</p>
+          <div className="flex flex-wrap gap-2">
+            {filePreviews.map((src, i) => (
+              <span key={i} className="relative h-20 w-24 overflow-hidden rounded-xl ring-1 ring-line">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt={files[i]?.name ?? ""} className="h-full w-full object-cover" />
+              </span>
+            ))}
+          </div>
+        </div>
+      ) : null}
       {isEdit && listing?.images?.length ? (
         <div>
           <p className="mb-2 text-sm font-semibold">Current photos</p>

@@ -11,6 +11,7 @@ import { updateProfile } from "@/features/users/api";
 import { fileToDataUrl } from "@/features/auth/redirect";
 import { profileSchema, type ProfileInput } from "@/features/shared/schemas";
 import { Field, inputClass } from "@/components/ui/field";
+import { useFilePreviewUrl } from "@/components/ui/file-preview";
 import { AppButton } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/states";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -20,6 +21,7 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
   const queryClient = useQueryClient();
   const { data: me, isLoading, isError, refetch } = useMe();
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const avatarFilePreview = useFilePreviewUrl(avatarFile);
   const {
     register,
     handleSubmit,
@@ -71,7 +73,7 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
     }
   };
 
-  const avatarSrc = me?.profileImage ?? me?.image;
+  const avatarSrc = avatarFilePreview ?? me?.profileImage ?? me?.image;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 rounded-2xl bg-white p-6 ring-1 ring-line" noValidate>

@@ -12,6 +12,8 @@ import { Field, inputClass } from "@/components/ui/field";
 import { AppButton } from "@/components/ui/button";
 import { CancelApplicationButton } from "@/components/dashboard/cancel-application";
 import { NidThumbnail } from "@/components/dashboard/nid-thumbnail";
+import { useFilePreviewUrl } from "@/components/ui/file-preview";
+import { FileText } from "lucide-react";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatDate } from "@/lib/format";
 
@@ -19,6 +21,7 @@ export function SellerApplicationForm({ onSubmitted }: { onSubmitted?: () => voi
   const queryClient = useQueryClient();
   const { data: applications } = useMySellerApplications();
   const [nid, setNid] = useState<File | null>(null);
+  const nidPreview = useFilePreviewUrl(nid && nid.type.startsWith("image/") ? nid : null);
   const {
     register,
     handleSubmit,
@@ -56,7 +59,18 @@ export function SellerApplicationForm({ onSubmitted }: { onSubmitted?: () => voi
           <textarea id="biz-desc" rows={4} placeholder="What do you sell?" className={inputClass} {...register("businessDescription")} />
         </Field>
         <Field label="NID or document" htmlFor="biz-nid" hint="Optional image or PDF — kept private, admins only">
-          <input id="biz-nid" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className={inputClass} onChange={(e) => setNid(e.target.files?.[0] ?? null)} />
+          <div className="flex items-center gap-3">
+            <input id="biz-nid" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className={`${inputClass} min-w-0 flex-1`} onChange={(e) => setNid(e.target.files?.[0] ?? null)} />
+            {nidPreview ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={nidPreview} alt="Selected NID document" className="h-12 w-12 shrink-0 rounded-lg object-cover ring-1 ring-line" />
+            ) : nid ? (
+              <span className="inline-flex max-w-[180px] shrink-0 items-center gap-1.5 rounded-lg bg-paper px-2.5 py-2 text-xs font-medium ring-1 ring-line">
+                <FileText className="h-4 w-4 shrink-0 text-pine" aria-hidden />
+                <span className="truncate">{nid.name}</span>
+              </span>
+            ) : null}
+          </div>
         </Field>
         <AppButton type="submit" className="w-full" isPending={isSubmitting} isDisabled={isSubmitting || pending}>
           {pending ? "Application pending review" : "Submit application"}

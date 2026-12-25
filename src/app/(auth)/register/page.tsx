@@ -15,11 +15,13 @@ import { Field, inputClass } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
 import { AppButton } from "@/components/ui/button";
 import { PriceTag } from "@/components/ui/price-tag";
+import { useFilePreviewUrl } from "@/components/ui/file-preview";
 import { cn } from "@/lib/cn";
 
 export default function RegisterPage() {
   const router = useRouter();
   const [avatar, setAvatar] = useState<File | null>(null);
+  const avatarPreview = useFilePreviewUrl(avatar);
   const {
     register,
     handleSubmit,
@@ -133,13 +135,19 @@ export default function RegisterPage() {
             <PasswordInput id="register-password" autoComplete="new-password" placeholder="Choose a password" {...register("password")} />
           </Field>
           <Field label="Profile image" htmlFor="register-avatar" hint="Optional — uploaded after your account is created">
-            <input
-              id="register-avatar"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              className={inputClass}
-              onChange={(e) => setAvatar(e.target.files?.[0] ?? null)}
-            />
+            <div className="flex items-center gap-3">
+              <input
+                id="register-avatar"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className={cn(inputClass, "min-w-0 flex-1")}
+                onChange={(e) => setAvatar(e.target.files?.[0] ?? null)}
+              />
+              {avatarPreview ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={avatarPreview} alt="Selected profile" className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-line" />
+              ) : null}
+            </div>
           </Field>
 
           <AppButton type="submit" className="w-full" isPending={isSubmitting} isDisabled={isSubmitting}>
