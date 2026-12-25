@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "@heroui/react";
-import { signIn } from "@/lib/auth-client";
+import { GOOGLE_WELCOME_KEY, signIn } from "@/lib/auth-client";
 import { clearTokenCache } from "@/lib/api-client";
 import { loginSchema, type LoginInput } from "@/features/auth/schemas";
 import { postLoginPath } from "@/features/auth/redirect";
@@ -27,7 +27,14 @@ function GoogleButton() {
   return (
     <button
       type="button"
-      onClick={() => void signIn.social({ provider: "google", callbackURL: "/" })}
+      onClick={() => {
+        try {
+          sessionStorage.setItem(GOOGLE_WELCOME_KEY, "1");
+        } catch {
+          // Storage unavailable (private mode): fall through without the welcome toast.
+        }
+        void signIn.social({ provider: "google", callbackURL: "/" });
+      }}
       className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl bg-white font-semibold ring-1 ring-line transition hover:bg-paper"
     >
       <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>

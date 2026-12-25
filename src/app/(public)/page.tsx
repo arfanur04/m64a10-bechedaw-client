@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
+import { toast } from "@heroui/react";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import {
@@ -22,6 +24,7 @@ import { SkeletonGrid, EmptyState, ErrorState } from "@/components/ui/states";
 import { PriceTag } from "@/components/ui/price-tag";
 import { AppButton } from "@/components/ui/button";
 import { formatBDT } from "@/lib/format";
+import { GOOGLE_WELCOME_KEY, useSession } from "@/lib/auth-client";
 
 function FadeIn({ children, className }: { children: React.ReactNode; className?: string }) {
   const reduce = useReducedMotion();
@@ -55,6 +58,23 @@ const WHY = [
 
 export default function HomePage() {
   const router = useRouter();
+  const { data: session, isPending: sessionPending } = useSession();
+
+  // One-time "Welcome back" after the Google OAuth redirect (flag set on the
+  // login page). Only toast when a session actually exists, so a cancelled
+  // sign-in stays silent; the flag is consumed either way, so refreshes
+  // never re-toast.
+  useEffect(() => {
+    if (sessionPending) return;
+    let pendingWelcome = false;
+    try {
+      pendingWelcome = sessionStorage.getItem(GOOGLE_WELCOME_KEY) === "1";
+      sessionStorage.removeItem(GOOGLE_WELCOME_KEY);
+    } catch {
+      // Storage unavailable: no toast.
+    }
+    if (pendingWelcome && session?.user) toast.success("Welcome back");
+  }, [sessionPending, session?.user]);
   const featured = useFeaturedListings(8);
   const categories = useCategories();
   const testimonials = useTestimonials();

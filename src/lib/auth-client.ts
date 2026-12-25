@@ -7,3 +7,6 @@ export const authClient = createAuthClient({
 });
 
 export const { signIn, signUp, signOut, useSession } = authClient;
+
+/** sessionStorage flag: show the welcome toast once after the Google OAuth redirect. */
+export const GOOGLE_WELCOME_KEY = "bechedaw:pending-welcome";
