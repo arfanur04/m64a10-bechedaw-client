@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Star, Trash2 } from "lucide-react";
 import { toast } from "@heroui/react";
@@ -18,15 +19,18 @@ import { formatBDT } from "@/lib/format";
 import { inputClass } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
 
-export default function AdminListingsPage() {
+function AdminListingsContent() {
   const queryClient = useQueryClient();
+  const searchParams = useSearchParams();
+  const sellerId = searchParams.get("sellerId") ?? "";
+  const sellerName = searchParams.get("sellerName") ?? "";
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
   const [toRemove, setToRemove] = useState<{ id: string; title: string } | null>(null);
 
-  const { data, isLoading, isError, refetch } = useAdminListings({ search: search || undefined, status: status || undefined, sort, page, limit: 12 });
+  const { data, isLoading, isError, refetch } = useAdminListings({ search: search || undefined, status: status || undefined, sellerId: sellerId || undefined, sort, page, limit: 12 });
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin", "listings"] });
 
   const statusMutation = useMutation({
@@ -48,6 +52,13 @@ export default function AdminListingsPage() {
   return (
     <div>
       <PageTitle title="Listings" subtitle="Admin account" />
+      {sellerId ? (
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-line">
+          <span>Showing listings for <span className="font-semibold">{sellerName || "selected seller"}</span></span>
+          <Link href="/dashboard/admin/listings" className="font-semibold text-pine hover:underline">Clear filter</Link>
+          <Link href="/dashboard/admin/sellers" className="font-semibold text-pine hover:underline">Back to sellers</Link>
+        </div>
+      ) : null}
       <TableToolbar
         search={search}
         onSearch={(v) => { setSearch(v); setPage(1); }}
@@ -78,7 +89,7 @@ export default function AdminListingsPage() {
       ) : isError ? (
         <ErrorState message="Listings could not be loaded." onRetry={() => void refetch()} />
       ) : !data?.data.length ? (
-        <EmptyState title="No listings found" description="Listings matching this filter will appear here." />
+        <EmptyState title="No listings found" description={sellerId ? "This seller has no listings matching the current filters." : "Listings matching this filter will appear here."} />
       ) : (
         <>
           <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
@@ -154,4 +165,18 @@ export default function AdminListingsPage() {
       />
     </div>
   );
+}
+
+export default function AdminListingsPage() {
+  return (
+    <Suspense>
+      <SellerKeyedListings />
+    </Suspense>
+  );
+}
+
+function SellerKeyedListings() {
+  const sellerId = useSearchParams().get("sellerId") ?? "";
+  // Remount on seller change so filters/page reset to the new seller's list.
+  return <AdminListingsContent key={sellerId} />;
 }

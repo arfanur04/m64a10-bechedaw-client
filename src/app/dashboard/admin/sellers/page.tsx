@@ -114,8 +114,6 @@ export default function AdminSellersPage() {
                       {a.businessDescription ? <span className="block text-sm text-ink-soft">{a.businessDescription}</span> : null}
                     </td>
                     <td className="px-4 py-3">{owner ? <><span className="block">{owner.name}</span><span className="block text-sm text-ink-soft">{owner.email}</span></> : a.userId.slice(-8)}</td>
-                    <td className="px-4 py-3"><StatusBadge value={a.status} />{owner?.isBanned ? <span className="ml-2"><StatusBadge value="rejected" label="Banned" /></span> : null}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">{formatDate(a.createdAt)}</td>
                     <td className="px-4 py-3">
                       <span className="flex flex-wrap items-center gap-2">
                         <select
@@ -129,6 +127,12 @@ export default function AdminSellersPage() {
                           <option value="approved">Approved</option>
                           <option value="rejected">Rejected</option>
                         </select>
+                        {owner?.isBanned ? <StatusBadge value="rejected" label="Banned" /> : null}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">{formatDate(a.createdAt)}</td>
+                    <td className="px-4 py-3">
+                      <span className="flex flex-wrap items-center gap-2">
                         <AppButton size="sm" variant="danger" onPress={() => setDecision({ id: a._id, business: a.businessName, value: "deleted" })}>Delete</AppButton>
                         {a.status === "approved" && owner ? (
                           owner.isBanned ? (
@@ -140,7 +144,7 @@ export default function AdminSellersPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <Link href="/dashboard/admin/listings" className="font-semibold whitespace-nowrap text-pine hover:underline">View listings</Link>
+                      <Link href={`/dashboard/admin/listings?sellerId=${a.userId}${owner?.name ? `&sellerName=${encodeURIComponent(owner.name)}` : ""}`} className="font-semibold whitespace-nowrap text-pine hover:underline">View listings</Link>
                     </td>
                   </tr>
                 );
