@@ -4,7 +4,8 @@ import { Fragment, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { toast } from "@heroui/react";
-import { useAdminOrders } from "@/features/admin/hooks";
+import { useAdminOrderDetail, useAdminOrders } from "@/features/admin/hooks";
+import type { Order, SellerSummary } from "@/features/shared/types";
 import { refundAdminOrder } from "@/features/admin/api";
 import { fetchReceipt } from "@/features/orders/api";
 import { TableToolbar } from "@/components/dashboard/table-toolbar";
@@ -16,16 +17,44 @@ import { AppButton } from "@/components/ui/button";
 import { downloadReceiptPdf } from "@/lib/receipt";
 import { apiErrorMessage } from "@/lib/errors";
 import { formatBDT, formatDate, shortOrderId } from "@/lib/format";
+import { inputClass } from "@/components/ui/field";
+
+function partyLabel(party: SellerSummary | string): string {
+  return typeof party === "string" ? `#${party.slice(-8)}` : `${party.name}${party.email ? ` (${party.email})` : ""}`;
+}
+
+function shippingText(order: Pick<Order, "shippingAddress">): string {
+  const a = order.shippingAddress;
+  if (typeof a === "string") return a;
+  if (a && typeof a === "object") {
+    const rec = a as Record<string, unknown>;
+    return [rec.name, rec.phone, rec.address, rec.city, rec.notes].filter(Boolean).join(", ");
+  }
+  return "—";
+}
 
 export default function AdminOrdersPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [paymentStatus, setPaymentStatus] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [page, setPage] = useState(1);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [refundTarget, setRefundTarget] = useState<string | null>(null);
 
-  const { data, isLoading, isError, refetch } = useAdminOrders({ status: status || undefined, page, limit: 12 });
+  const { data, isLoading, isError, refetch } = useAdminOrders({
+    search: search || undefined,
+    status: status || undefined,
+    paymentStatus: paymentStatus || undefined,
+    dateFrom: dateFrom || undefined,
+    dateTo: dateTo || undefined,
+    page,
+    limit: 12,
+  });
+  const { data: detail } = useAdminOrderDetail(expanded);
+  const shown = detail && expanded === detail._id ? detail : null;
 
   const refundMutation = useMutation({
     mutationFn: (id: string) => refundAdminOrder(id),
@@ -44,22 +73,19 @@ export default function AdminOrdersPage() {
     }
   };
 
-  const rows = (data?.data ?? []).filter((o) => {
-    const q = search.trim().toLowerCase();
-    if (!q) return true;
-    return o._id.toLowerCase().includes(q) || shortOrderId(o._id).toLowerCase().includes(q) || o.listingSnapshot.title.toLowerCase().includes(q);
-  });
+  const rows = data?.data ?? [];
 
   return (
     <div>
       <PageTitle title="Orders" subtitle="Admin account" />
       <TableToolbar
         search={search}
-        onSearch={setSearch}
+        onSearch={(v) => { setSearch(v); setPage(1); }}
+        searchPlaceholder="Search order ID, item title, buyer or seller"
         filterLabel="Filter by status"
         filterValue={status}
         filterOptions={[
-          { value: "", label: "Status and date — All" },
+          { value: "", label: "Status — All" },
           { value: "pending", label: "Pending" },
           { value: "confirmed", label: "Confirmed" },
           { value: "shipped", label: "Shipped" },
@@ -68,7 +94,33 @@ export default function AdminOrdersPage() {
           { value: "refunded", label: "Refunded" },
         ]}
         onFilter={(v) => { setStatus(v); setPage(1); }}
-      />
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="block">
+            <span className="sr-only">Filter by payment status</span>
+            <select
+              value={paymentStatus}
+              onChange={(e) => { setPaymentStatus(e.target.value); setPage(1); }}
+              className={inputClass}
+              aria-label="Filter by payment status"
+            >
+              <option value="">Payment — All</option>
+              <option value="unpaid">Unpaid</option>
+              <option value="paid">Paid</option>
+              <option value="failed">Failed</option>
+              <option value="refunded">Refunded</option>
+            </select>
+          </label>
+          <label className="block">
+            <span className="sr-only">From date</span>
+            <input type="date" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(1); }} className={inputClass} aria-label="From date" />
+          </label>
+          <label className="block">
+            <span className="sr-only">To date</span>
+            <input type="date" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(1); }} className={inputClass} aria-label="To date" />
+          </label>
+        </div>
+      </TableToolbar>
       {isLoading ? (
         <SkeletonTable rows={6} />
       ) : isError ? (
@@ -116,11 +168,21 @@ export default function AdminOrdersPage() {
                     {expanded === o._id ? (
                       <tr className="bg-paper">
                         <td colSpan={7} className="px-4 py-4">
-                          <div className="grid gap-3 sm:grid-cols-3 text-sm">
-                            <p><span className="font-semibold">Seller:</span> {o.sellerId.slice(-8)}</p>
-                            <p><span className="font-semibold">Item:</span> {o.listingSnapshot.title} ({formatBDT(o.listingSnapshot.price)})</p>
-                            <p><span className="font-semibold">History:</span> {o.statusHistory.map((h) => h.status).join(" → ") || "pending"}</p>
-                          </div>
+                          {shown ? (
+                            <div className="grid gap-3 text-sm sm:grid-cols-3">
+                              <p><span className="font-semibold">Buyer:</span> {partyLabel(shown.buyerId)}</p>
+                              <p><span className="font-semibold">Seller:</span> {partyLabel(shown.sellerId)}</p>
+                              <p><span className="font-semibold">Placed:</span> {formatDate(shown.createdAt)}</p>
+                              <p><span className="font-semibold">Item:</span> {shown.listingSnapshot.title} ({formatBDT(shown.listingSnapshot.price)}){shown.listingSnapshot.condition ? ` · ${shown.listingSnapshot.condition}` : ""}{shown.listingSnapshot.location ? ` · ${shown.listingSnapshot.location}` : ""}</p>
+                              <p><span className="font-semibold">Amount:</span> {formatBDT(shown.amount)}</p>
+                              <p><span className="font-semibold">Payment:</span> {shown.paymentStatus}{shown.payment ? ` · ${shown.payment.method} · ${shown.payment.transactionId}` : ""}</p>
+                              <p><span className="font-semibold">Shipping:</span> {shippingText(shown)}</p>
+                              <p><span className="font-semibold">Refund:</span> {shown.refundRequested ? (shown.refundReason ?? "Requested") : "—"}</p>
+                              <p><span className="font-semibold">Timeline:</span> {shown.statusHistory.map((h) => `${h.status} (${formatDate(h.changedAt)})`).join(" → ") || shown.status}</p>
+                            </div>
+                          ) : (
+                            <p className="text-sm text-ink-soft">Loading order details…</p>
+                          )}
                           <AppButton size="sm" variant="secondary" className="mt-3" onPress={() => void onReceipt(o._id)}>
                             <Download className="mr-1.5 h-4 w-4" aria-hidden /> Download receipt
                           </AppButton>

@@ -3,8 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   fetchAdminListings,
+  fetchAdminOrder,
   fetchAdminOrders,
   fetchAdminReviews,
+  fetchAdminUserDetail,
   fetchAdminUsers,
   fetchSellerApplications,
   fetchTransactions,
@@ -21,6 +23,20 @@ export function useAdminListings(params: Record<string, string | number | undefi
 }
 export function useAdminOrders(params: Record<string, string | number | undefined>) {
   return useQuery({ queryKey: ["admin", "orders", params], queryFn: () => fetchAdminOrders(params), placeholderData: (p) => p });
+}
+export function useAdminOrderDetail(id: string | null) {
+  return useQuery({
+    queryKey: ["admin", "orders", "detail", id],
+    queryFn: () => fetchAdminOrder(id as string),
+    enabled: Boolean(id),
+  });
+}
+export function useAdminUserDetail(id: string | null) {
+  return useQuery({
+    queryKey: ["admin", "users", "detail", id],
+    queryFn: () => fetchAdminUserDetail(id as string),
+    enabled: Boolean(id),
+  });
 }
 export function useTransactions(params: Record<string, string | number | undefined>) {
   return useQuery({ queryKey: ["admin", "transactions", params], queryFn: () => fetchTransactions(params), placeholderData: (p) => p });

@@ -1,5 +1,7 @@
 import { api } from "@/lib/api-client";
 import type {
+  AdminOrderDetail,
+  AdminUserDetail,
   Listing,
   Order,
   PaymentRecord,
@@ -45,7 +47,10 @@ export function fetchAdminOrders(params: Query = {}) {
   return api.getPage<Order>("/admin/orders", params);
 }
 export function fetchAdminOrder(id: string) {
-  return api.get<Order>(`/admin/orders/${id}`);
+  return api.get<AdminOrderDetail>(`/admin/orders/${id}`);
+}
+export function fetchAdminUserDetail(id: string) {
+  return api.get<AdminUserDetail>(`/admin/users/${id}`);
 }
 export function refundAdminOrder(id: string) {
   return api.post<Order>(`/admin/orders/${id}/refund`, {});

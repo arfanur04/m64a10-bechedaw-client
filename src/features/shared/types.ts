@@ -122,6 +122,20 @@ export interface Order {
   updatedAt: string;
 }
 
+/** Admin order detail: buyer/seller populated by the API, plus the payment record. */
+export interface AdminOrderDetail extends Omit<Order, "buyerId" | "sellerId"> {
+  buyerId: SellerSummary | string;
+  sellerId: SellerSummary | string;
+  payment?: PaymentRecord | null;
+}
+
+/** Admin user detail: profile plus orders where the user is buyer / seller. */
+export interface AdminUserDetail {
+  user: UserProfile;
+  purchases: Order[];
+  sales: Order[];
+}
+
 export interface PaymentRecord {
   _id: string;
   orderId: string;
