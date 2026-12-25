@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@heroui/react";
-import { authClient } from "@/lib/auth-client";
+import { authClient, useSession } from "@/lib/auth-client";
 import { useMe } from "@/features/users/hooks";
 import { updateProfile, uploadAvatar } from "@/features/users/api";
 import { profileSchema, type ProfileInput } from "@/features/shared/schemas";
@@ -21,13 +21,12 @@ import { apiErrorMessage } from "@/lib/errors";
 export function ProfileForm({ seller = false }: { seller?: boolean }) {
   const queryClient = useQueryClient();
   const { data: me, isLoading, isError, refetch } = useMe();
+  const { isPending: sessionPending } = useSession();
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const avatarFilePreview = useFilePreviewUrl(avatarFile);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const [avatarLightbox, setAvatarLightbox] = useState(false);
-  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const clearAvatarFile = () => {
-    if (uploadingPhoto) return;
     setAvatarFile(null);
     if (avatarInputRef.current) avatarInputRef.current.value = "";
   };
@@ -35,29 +34,8 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
     register,
     handleSubmit,
     reset,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<ProfileInput>({ resolver: zodResolver(profileSchema) });
-
-  // Upload-on-select: save the Cloudinary URL immediately (Save retries on failure).
-  const uploadNow = async (file: File) => {
-    setUploadingPhoto(true);
-    try {
-      const updated = await uploadAvatar(file);
-      const url = updated.profileImage;
-      if (url) {
-        await authClient.updateUser({ image: url });
-        setValue("profileImage", url);
-        toast.success("Photo updated");
-      }
-      await queryClient.invalidateQueries({ queryKey: ["users", "me"] });
-      clearAvatarFile();
-    } catch {
-      toast.danger("Photo not updated", { description: "Pick the photo again or press Save changes to retry." });
-    } finally {
-      setUploadingPhoto(false);
-    }
-  };
 
   useEffect(() => {
     if (me) {
@@ -72,7 +50,13 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
     }
   }, [me, reset]);
 
-  if (isLoading) return <div className="h-96 animate-pulse rounded-2xl bg-white ring-1 ring-line" />;
+  if (sessionPending || isLoading)
+    return (
+      <div className="flex min-h-64 items-center justify-center gap-3 rounded-2xl bg-white ring-1 ring-line" role="status" aria-label="Loading profile">
+        <Loader2 className="h-8 w-8 animate-spin text-pine" aria-hidden />
+        <span className="text-sm text-ink-soft">Loading profile…</span>
+      </div>
+    );
   if (isError || !me) return <ErrorState message="Your profile could not be loaded." onRetry={() => void refetch()} />;
 
   const onSubmit = async (values: ProfileInput) => {
@@ -140,9 +124,8 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
               type="button"
               aria-label="Remove selected photo"
               title="Remove image"
-              disabled={uploadingPhoto}
               onClick={clearAvatarFile}
-              className="absolute -top-1.5 -right-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-white shadow transition hover:bg-rosewood disabled:opacity-50"
+              className="absolute -top-1.5 -right-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-white shadow transition hover:bg-rosewood"
             >
               <X className="h-3 w-3" aria-hidden />
             </button>
@@ -155,11 +138,7 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
             type="file"
             accept="image/jpeg,image/png,image/webp"
             className={inputClass}
-            onChange={(e) => {
-              const file = e.target.files?.[0] ?? null;
-              setAvatarFile(file);
-              if (file) void uploadNow(file);
-            }}
+            onChange={(e) => setAvatarFile(e.target.files?.[0] ?? null)}
           />
         </Field>
         <span className="ml-auto flex gap-2">
@@ -179,9 +158,6 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
       </Field>
       <Field label="Address" htmlFor="profile-address" error={errors.address?.message}>
         <input id="profile-address" autoComplete="street-address" placeholder="Rangpur, Bangladesh" className={inputClass} {...register("address")} />
-      </Field>
-      <Field label="Profile image URL" htmlFor="profile-image-url" error={errors.profileImage?.message} hint="Shown on your listings (https URL)">
-        <input id="profile-image-url" type="url" placeholder="https://…" className={inputClass} {...register("profileImage")} />
       </Field>
       {seller ? (
         <>

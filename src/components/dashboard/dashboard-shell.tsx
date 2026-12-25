@@ -9,6 +9,7 @@ import { signOut } from "@/lib/auth-client";
 import { clearTokenCache } from "@/lib/api-client";
 import { Logo } from "@/components/layout/logo";
 import { NotificationsBell } from "@/components/layout/notifications-bell";
+import { useMe } from "@/features/users/hooks";
 import { cn } from "@/lib/cn";
 
 export interface DashboardNavItem {
@@ -32,6 +33,9 @@ export function DashboardShell({ navItems, accountLabel, userName, userEmail, av
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  // Live profile (invalidated on save) so the header avatar updates without a reload.
+  const { data: me } = useMe();
+  const headerAvatar = me?.profileImage ?? me?.image ?? avatarUrl;
 
   // Close the account menu on outside click/touch (pointerdown covers both).
   useEffect(() => {
@@ -129,9 +133,9 @@ export function DashboardShell({ navItems, accountLabel, userName, userEmail, av
                 onClick={() => setMenuOpen((v) => !v)}
                 className="flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-ink font-heading text-sm font-bold text-marigold"
               >
-                {avatarUrl ? (
+                {headerAvatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={avatarUrl} alt={userName} className="h-full w-full object-cover" />
+                  <img src={headerAvatar} alt={userName} className="h-full w-full object-cover" />
                 ) : (
                   userName.slice(0, 1).toUpperCase()
                 )}
