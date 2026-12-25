@@ -77,11 +77,11 @@ export function DashboardShell({ navItems, accountLabel, userName, userEmail, av
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-marigold focus:px-4 focus:py-2 focus:font-semibold focus:text-ink">
         Skip to content
       </a>
-      <aside className="hidden bg-ink text-white lg:flex lg:flex-col">
+      <aside className="hidden bg-ink text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
         <div className="p-5">
           <Logo dark />
         </div>
-        <nav className="flex-1 space-y-1 px-3" aria-label="Dashboard">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3" aria-label="Dashboard">
           {navItems.map((item) => (
             <Link
               key={item.href}
