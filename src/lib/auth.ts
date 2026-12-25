@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { MongoClient, ObjectId } from "mongodb";
+import { MongoClient } from "mongodb";
 
 declare global {
   // Cache the MongoClient across dev hot-reloads / serverless invocations.
@@ -18,43 +18,6 @@ if (process.env.NODE_ENV !== "production") globalThis._bechedawMongoClient = cli
  * API looks users up by _id in its `users` collection.
  */
 const db = client.db(process.env.MONGODB_DB ?? "m64a10-bechedaw");
-
-/**
- * Better Auth stores credentials (hashed, never plaintext) on the `account`
- * document. Mirror that hash onto the `users` document as `password` so it is
- * visible alongside the profile in MongoDB Atlas. The account stays the
- * canonical credential; the API server ignores the extra field (not in its
- * schema), so it is never exposed over the API.
- */
-function userIdFilter(userId: unknown) {
-  const id = String(userId);
-  return /^[0-9a-fA-F]{24}$/.test(id) ? { _id: new ObjectId(id) } : { _id: id as never };
-}
-
-async function mirrorPasswordHash(account: { userId?: unknown; password?: unknown }) {
-  const password = typeof account.password === "string" ? account.password : null;
-  if (!password || account.userId === undefined || account.userId === null) return;
-  await db.collection("users").updateOne(userIdFilter(account.userId), { $set: { password } });
-}
-
-/**
- * Plain-text passwords captured at sign-up (demo requirement): stashed by the
- * before-hook (which sees the submitted password) and written to the user doc
- * as `passwordText` once the user exists, so the admin dashboard can show it.
- * The hashed credential on the account document stays canonical for login.
- * Google sign-ups have no password and never get this field.
- */
-const pendingPlaintextPasswords = new Map<string, string>();
-
-async function mirrorPlaintextPassword(user: { id?: unknown; email?: unknown }) {
-  if (!user?.email) return;
-  const email = String(user.email).toLowerCase();
-  const plaintext = pendingPlaintextPasswords.get(email);
-  if (!plaintext) return;
-  pendingPlaintextPasswords.delete(email);
-  if (user.id === undefined || user.id === null) return;
-  await db.collection("users").updateOne(userIdFilter(user.id), { $set: { passwordText: plaintext } });
-}
 
 const hasGoogle = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
@@ -103,15 +66,6 @@ export const auth = betterAuth({
     expiresIn: 60 * 60 * 24 * 7,
     updateAge: 60 * 60 * 24,
   },
-  databaseHooks: {
-    user: {
-      create: { after: async (user) => mirrorPlaintextPassword(user) },
-    },
-    account: {
-      create: { after: async (account) => mirrorPasswordHash(account) },
-      update: { after: async (account) => mirrorPasswordHash(account) },
-    },
-  },
   plugins: [jwt()],
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
@@ -123,9 +77,6 @@ export const auth = betterAuth({
             throw new APIError("BAD_REQUEST", {
               message: "Password must be 6+ characters with an uppercase and a lowercase letter",
             });
-          }
-          if (typeof body?.email === "string") {
-            pendingPlaintextPasswords.set(body.email.toLowerCase(), password);
           }
         }
       }
