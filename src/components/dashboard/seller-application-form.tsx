@@ -10,6 +10,7 @@ import { useMySellerApplications } from "@/features/users/hooks";
 import { sellerApplicationSchema, type SellerApplicationInput } from "@/features/shared/schemas";
 import { Field, inputClass } from "@/components/ui/field";
 import { AppButton } from "@/components/ui/button";
+import { CancelApplicationButton } from "@/components/dashboard/cancel-application";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatDate } from "@/lib/format";
 
@@ -69,6 +70,7 @@ export function SellerApplicationForm({ onSubmitted }: { onSubmitted?: () => voi
               <li key={a._id} className="flex flex-wrap items-center gap-2 py-3">
                 <span className="font-medium">{a.businessName}</span>
                 <StatusBadge value={a.status} />
+                {a.status === "pending" ? <CancelApplicationButton applicationId={a._id} businessName={a.businessName} /> : null}
                 <span className="ml-auto text-sm text-ink-soft">{formatDate(a.createdAt)}</span>
               </li>
             ))}

@@ -4,6 +4,7 @@ import { Clock } from "lucide-react";
 import { getServerSessionUser } from "@/lib/session";
 import { SellerDashboardShell } from "@/components/dashboard/shells";
 import { PriceTag } from "@/components/ui/price-tag";
+import { PendingApplicationCancel } from "@/components/dashboard/cancel-application";
 
 export default async function SellerDashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getServerSessionUser();
@@ -40,6 +41,7 @@ export default async function SellerDashboardLayout({ children }: { children: Re
               Keep browsing
             </Link>
           </div>
+          <PendingApplicationCancel />
         </div>
       </SellerDashboardShell>
     );

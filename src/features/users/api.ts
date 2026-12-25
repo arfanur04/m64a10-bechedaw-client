@@ -42,3 +42,7 @@ export function createSellerApplication(formData: FormData) {
 export function fetchMySellerApplications() {
   return api.get<SellerApplication[]>("/seller-applications/me");
 }
+
+export function cancelSellerApplication(id: string) {
+  return api.del<SellerApplication>(`/seller-applications/${id}`);
+}
