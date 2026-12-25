@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
@@ -12,8 +12,9 @@ import { Field, inputClass } from "@/components/ui/field";
 import { AppButton } from "@/components/ui/button";
 import { CancelApplicationButton } from "@/components/dashboard/cancel-application";
 import { NidThumbnail } from "@/components/dashboard/nid-thumbnail";
-import { useFilePreviewUrl } from "@/components/ui/file-preview";
-import { FileText } from "lucide-react";
+import { ClearablePreview, useFilePreviewUrl } from "@/components/ui/file-preview";
+import { Lightbox } from "@/components/ui/lightbox";
+import { FileText, X } from "lucide-react";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatDate } from "@/lib/format";
 
@@ -21,7 +22,14 @@ export function SellerApplicationForm({ onSubmitted }: { onSubmitted?: () => voi
   const queryClient = useQueryClient();
   const { data: applications } = useMySellerApplications();
   const [nid, setNid] = useState<File | null>(null);
-  const nidPreview = useFilePreviewUrl(nid && nid.type.startsWith("image/") ? nid : null);
+  const nidUrl = useFilePreviewUrl(nid);
+  const nidPreview = nid && nid.type.startsWith("image/") ? nidUrl : null;
+  const nidInputRef = useRef<HTMLInputElement>(null);
+  const [pdfOpen, setPdfOpen] = useState(false);
+  const clearNid = () => {
+    setNid(null);
+    if (nidInputRef.current) nidInputRef.current.value = "";
+  };
   const {
     register,
     handleSubmit,
@@ -60,14 +68,23 @@ export function SellerApplicationForm({ onSubmitted }: { onSubmitted?: () => voi
         </Field>
         <Field label="NID or document" htmlFor="biz-nid" hint="Optional image or PDF — kept private, admins only">
           <div className="flex items-center gap-3">
-            <input id="biz-nid" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className={`${inputClass} min-w-0 flex-1`} onChange={(e) => setNid(e.target.files?.[0] ?? null)} />
+            <input id="biz-nid" ref={nidInputRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className={`${inputClass} min-w-0 flex-1`} onChange={(e) => setNid(e.target.files?.[0] ?? null)} />
             {nidPreview ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={nidPreview} alt="Selected NID document" className="h-12 w-12 shrink-0 rounded-lg object-cover ring-1 ring-line" />
+              <ClearablePreview src={nidPreview} alt="Selected NID document" onClear={clearNid} className="h-12 w-12 rounded-lg" />
             ) : nid ? (
-              <span className="inline-flex max-w-[180px] shrink-0 items-center gap-1.5 rounded-lg bg-paper px-2.5 py-2 text-xs font-medium ring-1 ring-line">
-                <FileText className="h-4 w-4 shrink-0 text-pine" aria-hidden />
-                <span className="truncate">{nid.name}</span>
+              <span className="relative inline-flex max-w-[200px] shrink-0 items-center rounded-lg bg-paper py-2 pr-3 pl-2.5 text-xs font-medium ring-1 ring-line">
+                <button type="button" onClick={() => setPdfOpen(true)} className="flex min-w-0 cursor-pointer items-center gap-1.5" aria-label="Preview NID document">
+                  <FileText className="h-4 w-4 shrink-0 text-pine" aria-hidden />
+                  <span className="truncate">{nid.name}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Remove NID document"
+                  onClick={clearNid}
+                  className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-white shadow transition hover:bg-rosewood"
+                >
+                  <X className="h-3 w-3" aria-hidden />
+                </button>
               </span>
             ) : null}
           </div>
@@ -76,6 +93,11 @@ export function SellerApplicationForm({ onSubmitted }: { onSubmitted?: () => voi
           {pending ? "Application pending review" : "Submit application"}
         </AppButton>
       </form>
+      {pdfOpen && nidUrl ? (
+        <Lightbox label="NID document" onClose={() => setPdfOpen(false)}>
+          <iframe src={nidUrl} title="NID document" className="h-[85vh] w-[min(900px,92vw)] rounded-xl bg-white" />
+        </Lightbox>
+      ) : null}
 
       {applications && applications.length > 0 ? (
         <section aria-label="Your applications" className="rounded-2xl bg-white p-6 ring-1 ring-line">

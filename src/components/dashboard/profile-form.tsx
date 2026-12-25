@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
@@ -12,6 +13,7 @@ import { fileToDataUrl } from "@/features/auth/redirect";
 import { profileSchema, type ProfileInput } from "@/features/shared/schemas";
 import { Field, inputClass } from "@/components/ui/field";
 import { useFilePreviewUrl } from "@/components/ui/file-preview";
+import { Lightbox } from "@/components/ui/lightbox";
 import { AppButton } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/states";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -22,6 +24,12 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
   const { data: me, isLoading, isError, refetch } = useMe();
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const avatarFilePreview = useFilePreviewUrl(avatarFile);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const [avatarLightbox, setAvatarLightbox] = useState(false);
+  const clearAvatarFile = () => {
+    setAvatarFile(null);
+    if (avatarInputRef.current) avatarInputRef.current.value = "";
+  };
   const {
     register,
     handleSubmit,
@@ -78,16 +86,42 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 rounded-2xl bg-white p-6 ring-1 ring-line" noValidate>
       <div className="flex flex-wrap items-center gap-4">
-        <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-ink font-heading text-xl font-bold text-marigold">
-          {avatarSrc ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={avatarSrc} alt={me.name} className="h-full w-full object-cover" />
+        <span className="relative shrink-0">
+          {avatarFilePreview ? (
+            <button
+              type="button"
+              onClick={() => setAvatarLightbox(true)}
+              aria-label="Preview selected photo"
+              title="Preview image"
+              className="block h-16 w-16 cursor-pointer overflow-hidden rounded-full ring-1 ring-line transition hover:ring-marigold"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={avatarFilePreview} alt={me.name} className="h-full w-full object-cover" />
+            </button>
           ) : (
-            me.name.slice(0, 1).toUpperCase()
+            <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-ink font-heading text-xl font-bold text-marigold">
+              {avatarSrc ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={avatarSrc} alt={me.name} className="h-full w-full object-cover" />
+              ) : (
+                me.name.slice(0, 1).toUpperCase()
+              )}
+            </span>
           )}
+          {avatarFilePreview ? (
+            <button
+              type="button"
+              aria-label="Remove selected photo"
+              title="Remove image"
+              onClick={clearAvatarFile}
+              className="absolute -top-1.5 -right-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-white shadow transition hover:bg-rosewood"
+            >
+              <X className="h-3 w-3" aria-hidden />
+            </button>
+          ) : null}
         </span>
         <Field label="Change photo" htmlFor="profile-avatar" hint="Uploaded to your account photo">
-          <input id="profile-avatar" type="file" accept="image/jpeg,image/png,image/webp" className={inputClass} onChange={(e) => setAvatarFile(e.target.files?.[0] ?? null)} />
+          <input id="profile-avatar" ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className={inputClass} onChange={(e) => setAvatarFile(e.target.files?.[0] ?? null)} />
         </Field>
         <span className="ml-auto flex gap-2">
           <StatusBadge value={me.role} label={me.role} />
@@ -123,6 +157,12 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
       <AppButton type="submit" isPending={isSubmitting} isDisabled={isSubmitting}>
         Save changes
       </AppButton>
+      {avatarLightbox && avatarFilePreview ? (
+        <Lightbox label="Selected avatar" onClose={() => setAvatarLightbox(false)}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={avatarFilePreview} alt="Selected avatar" className="max-h-[88vh] w-auto max-w-full rounded-xl object-contain" />
+        </Lightbox>
+      ) : null}
     </form>
   );
 }

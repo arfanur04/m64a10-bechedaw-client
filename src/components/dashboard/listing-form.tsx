@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,7 +15,7 @@ import { Field, inputClass } from "@/components/ui/field";
 import { AppButton } from "@/components/ui/button";
 import { apiErrorMessage } from "@/lib/errors";
 import { needsUnoptimized } from "@/lib/image-utils";
-import { useFilePreviewUrls } from "@/components/ui/file-preview";
+import { ClearablePreview, useFilePreviewUrls } from "@/components/ui/file-preview";
 
 interface ListingFormProps {
   listing?: Listing;
@@ -26,6 +26,7 @@ export function ListingForm({ listing }: ListingFormProps) {
   const { data: categories, isLoading: catsLoading } = useCategories();
   const [files, setFiles] = useState<File[]>([]);
   const filePreviews = useFilePreviewUrls(files);
+  const imagesInputRef = useRef<HTMLInputElement>(null);
   const isEdit = Boolean(listing);
 
   const {
@@ -106,6 +107,7 @@ export function ListingForm({ listing }: ListingFormProps) {
       <Field label="Images" htmlFor="listing-images" hint="Up to 5 photos (jpeg, png, webp) — uploaded to the marketplace API">
         <input
           id="listing-images"
+          ref={imagesInputRef}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           multiple
@@ -122,10 +124,16 @@ export function ListingForm({ listing }: ListingFormProps) {
           <p className="mb-2 text-sm font-semibold">Selected photos</p>
           <div className="flex flex-wrap gap-2">
             {filePreviews.map((src, i) => (
-              <span key={i} className="relative h-20 w-24 overflow-hidden rounded-xl ring-1 ring-line">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt={files[i]?.name ?? ""} className="h-full w-full object-cover" />
-              </span>
+              <ClearablePreview
+                key={i}
+                src={src}
+                alt={files[i]?.name ?? "Selected photo"}
+                className="h-20 w-24 rounded-xl"
+                onClear={() => {
+                  setFiles((prev) => prev.filter((_, idx) => idx !== i));
+                  if (imagesInputRef.current) imagesInputRef.current.value = "";
+                }}
+              />
             ))}
           </div>
         </div>

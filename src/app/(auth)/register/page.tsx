@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -15,13 +15,18 @@ import { Field, inputClass } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
 import { AppButton } from "@/components/ui/button";
 import { PriceTag } from "@/components/ui/price-tag";
-import { useFilePreviewUrl } from "@/components/ui/file-preview";
+import { ClearablePreview, useFilePreviewUrl } from "@/components/ui/file-preview";
 import { cn } from "@/lib/cn";
 
 export default function RegisterPage() {
   const router = useRouter();
   const [avatar, setAvatar] = useState<File | null>(null);
   const avatarPreview = useFilePreviewUrl(avatar);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const clearAvatar = () => {
+    setAvatar(null);
+    if (avatarInputRef.current) avatarInputRef.current.value = "";
+  };
   const {
     register,
     handleSubmit,
@@ -138,15 +143,13 @@ export default function RegisterPage() {
             <div className="flex items-center gap-3">
               <input
                 id="register-avatar"
+                ref={avatarInputRef}
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 className={cn(inputClass, "min-w-0 flex-1")}
                 onChange={(e) => setAvatar(e.target.files?.[0] ?? null)}
               />
-              {avatarPreview ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={avatarPreview} alt="Selected profile" className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-line" />
-              ) : null}
+              {avatarPreview ? <ClearablePreview src={avatarPreview} alt="Selected profile" onClear={clearAvatar} className="h-12 w-12 rounded-full" /> : null}
             </div>
           </Field>
 
