@@ -19,7 +19,7 @@ export default function AdminReviewsPage() {
   const [rating, setRating] = useState("");
   const [page, setPage] = useState(1);
   const [toDelete, setToDelete] = useState<string | null>(null);
-  const { data, isLoading, isError, refetch } = useAdminReviews({ page, limit: 12 });
+  const { data, isLoading, isError, refetch } = useAdminReviews({ search: search || undefined, rating: rating || undefined, page, limit: 12 });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteReview(id),
@@ -30,20 +30,14 @@ export default function AdminReviewsPage() {
     onError: (e) => toast.danger("Could not remove review", { description: apiErrorMessage(e) }),
   });
 
-  const rows = (data?.data ?? []).filter((r) => {
-    if (rating && r.rating !== Number(rating)) return false;
-    const q = search.trim().toLowerCase();
-    if (!q) return true;
-    const reviewer = reviewReviewer(r);
-    return (reviewer?.name.toLowerCase().includes(q) ?? false) || (r.comment ?? "").toLowerCase().includes(q) || r.sellerId.toLowerCase().includes(q);
-  });
+  const rows = data?.data ?? [];
 
   return (
     <div>
       <PageTitle title="Reviews" subtitle="Admin account" />
       <TableToolbar
         search={search}
-        onSearch={setSearch}
+        onSearch={(v) => { setSearch(v); setPage(1); }}
         filterLabel="Filter by rating"
         filterValue={rating}
         filterOptions={[
@@ -54,7 +48,7 @@ export default function AdminReviewsPage() {
           { value: "2", label: "2 stars" },
           { value: "1", label: "1 star" },
         ]}
-        onFilter={setRating}
+        onFilter={(v) => { setRating(v); setPage(1); }}
       />
       {isLoading ? (
         <SkeletonTable rows={6} />

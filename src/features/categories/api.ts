@@ -1,8 +1,8 @@
 import { api } from "@/lib/api-client";
 import type { Category } from "@/features/shared/types";
 
-export function fetchCategories() {
-  return api.get<Category[]>("/categories", undefined, false);
+export function fetchCategories(params?: { search?: string }) {
+  return api.get<Category[]>("/categories", params, false);
 }
 
 export function fetchCategory(id: string) {

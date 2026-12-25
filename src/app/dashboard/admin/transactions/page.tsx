@@ -12,20 +12,16 @@ export default function AdminTransactionsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
-  const { data, isLoading, isError, refetch } = useTransactions({ status: status || undefined, page, limit: 12 });
+  const { data, isLoading, isError, refetch } = useTransactions({ search: search || undefined, status: status || undefined, page, limit: 12 });
 
-  const rows = (data?.data ?? []).filter((p) => {
-    const q = search.trim().toLowerCase();
-    if (!q) return true;
-    return p.transactionId.toLowerCase().includes(q) || String(p.orderId).toLowerCase().includes(q) || shortOrderId(String(p.orderId)).toLowerCase().includes(q);
-  });
+  const rows = data?.data ?? [];
 
   return (
     <div>
       <PageTitle title="Transactions" subtitle="Admin account" />
       <TableToolbar
         search={search}
-        onSearch={setSearch}
+        onSearch={(v) => { setSearch(v); setPage(1); }}
         filterLabel="Filter by status"
         filterValue={status}
         filterOptions={[

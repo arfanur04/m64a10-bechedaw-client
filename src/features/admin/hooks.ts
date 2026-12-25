@@ -15,8 +15,8 @@ import {
 export function useAdminUsers(params: Record<string, string | number | undefined>) {
   return useQuery({ queryKey: ["admin", "users", params], queryFn: () => fetchAdminUsers(params), placeholderData: (p) => p });
 }
-export function useSellerApplications() {
-  return useQuery({ queryKey: ["admin", "seller-applications"], queryFn: () => fetchSellerApplications({}) });
+export function useSellerApplications(params: Record<string, string | number | undefined> = {}) {
+  return useQuery({ queryKey: ["admin", "seller-applications", params], queryFn: () => fetchSellerApplications(params), placeholderData: (p) => p });
 }
 export function useAdminListings(params: Record<string, string | number | undefined>) {
   return useQuery({ queryKey: ["admin", "listings", params], queryFn: () => fetchAdminListings(params), placeholderData: (p) => p });

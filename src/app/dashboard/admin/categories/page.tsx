@@ -23,7 +23,7 @@ export default function AdminCategoriesPage() {
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<Category | null>(null);
   const [toDelete, setToDelete] = useState<Category | null>(null);
-  const { data, isLoading, isError, refetch } = useCategories();
+  const { data, isLoading, isError, refetch } = useCategories({ search: search || undefined });
 
   const {
     register,
@@ -66,7 +66,7 @@ export default function AdminCategoriesPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const rows = (data ?? []).filter((c) => !search.trim() || c.name.toLowerCase().includes(search.trim().toLowerCase()) || (c.description ?? "").toLowerCase().includes(search.trim().toLowerCase()));
+  const rows = data ?? [];
 
   return (
     <div>

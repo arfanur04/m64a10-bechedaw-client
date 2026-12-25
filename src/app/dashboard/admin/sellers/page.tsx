@@ -21,7 +21,7 @@ export default function AdminSellersPage() {
   const [decision, setDecision] = useState<{ id: string; business: string; value: "approved" | "rejected" | "deleted" } | null>(null);
   const [banTarget, setBanTarget] = useState<{ userId: string; name: string; banned: boolean } | null>(null);
 
-  const { data: applications, isLoading, isError, refetch } = useSellerApplications();
+  const { data: applications, isLoading, isError, refetch } = useSellerApplications({ search: search || undefined, status: status || undefined });
   const usersQuery = useAdminUsers({ page: 1, limit: 100 });
   const owners = useMemo(() => {
     const map = new Map<string, { name: string; email: string; isBanned: boolean }>();
@@ -53,13 +53,7 @@ export default function AdminSellersPage() {
     onError: (e) => toast.danger("Could not update ban", { description: apiErrorMessage(e) }),
   });
 
-  const rows = (applications ?? []).filter((a) => {
-    if (status && a.status !== status) return false;
-    const q = search.trim().toLowerCase();
-    if (!q) return true;
-    const owner = owners.get(a.userId);
-    return a.businessName.toLowerCase().includes(q) || (owner?.name.toLowerCase().includes(q) ?? false) || (owner?.email.toLowerCase().includes(q) ?? false) || a.userId.toLowerCase().includes(q);
-  });
+  const rows = applications ?? [];
 
   return (
     <div>
