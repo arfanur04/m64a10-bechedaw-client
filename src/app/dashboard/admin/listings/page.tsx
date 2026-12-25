@@ -15,16 +15,18 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { apiErrorMessage } from "@/lib/errors";
 import { formatBDT } from "@/lib/format";
+import { inputClass } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
 
 export default function AdminListingsPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
   const [toRemove, setToRemove] = useState<{ id: string; title: string } | null>(null);
 
-  const { data, isLoading, isError, refetch } = useAdminListings({ search: search || undefined, status: status || undefined, page, limit: 12 });
+  const { data, isLoading, isError, refetch } = useAdminListings({ search: search || undefined, status: status || undefined, sort, page, limit: 12 });
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin", "listings"] });
 
   const statusMutation = useMutation({
@@ -60,7 +62,17 @@ export default function AdminListingsPage() {
           { value: "sold", label: "Sold" },
         ]}
         onFilter={(v) => { setStatus(v); setPage(1); }}
-      />
+      >
+        <label className="block">
+          <span className="sr-only">Sort listings</span>
+          <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} className={inputClass} aria-label="Sort listings">
+            <option value="newest">Sort — Newest</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="views">Most viewed</option>
+          </select>
+        </label>
+      </TableToolbar>
       {isLoading ? (
         <SkeletonTable rows={6} />
       ) : isError ? (
