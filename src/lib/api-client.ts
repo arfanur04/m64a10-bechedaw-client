@@ -31,6 +31,12 @@ let tokenInFlight: Promise<string | null> | null = null;
 
 async function fetchTokenFromEndpoint(): Promise<string | null> {
   try {
+    // Guests have no session: probing get-session first returns a clean
+    // 200/null instead of a 401 from the token endpoint, so public pages
+    // don't spam the console. The token endpoint is only called when a
+    // session actually exists.
+    const { data: sessionData } = await authClient.getSession();
+    if (!sessionData?.session) return null;
     const { data, error } = await authClient.token();
     if (error || !data?.token) return null;
     return data.token;
