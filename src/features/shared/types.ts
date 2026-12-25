@@ -194,6 +194,9 @@ export interface SellerApplication {
   status: "pending" | "approved" | "rejected";
   reviewedBy?: string;
   reviewedAt?: string;
+  /** Soft-deleted applications are excluded from lists server-side. */
+  deletedAt?: string;
+  deletedBy?: string;
   createdAt: string;
   updatedAt: string;
 }

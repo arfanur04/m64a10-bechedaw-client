@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@heroui/react";
 import { useSellerApplications, useAdminUsers } from "@/features/admin/hooks";
-import { reviewSellerApplication } from "@/features/admin/api";
+import { banUser, deleteSellerApplication, reviewSellerApplication } from "@/features/admin/api";
 import { TableToolbar } from "@/components/dashboard/table-toolbar";
 import { EmptyState, ErrorState, PageTitle, SkeletonTable } from "@/components/ui/states";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -18,13 +18,14 @@ export default function AdminSellersPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
-  const [decision, setDecision] = useState<{ id: string; business: string; value: "approved" | "rejected" } | null>(null);
+  const [decision, setDecision] = useState<{ id: string; business: string; value: "approved" | "rejected" | "deleted" } | null>(null);
+  const [banTarget, setBanTarget] = useState<{ userId: string; name: string; banned: boolean } | null>(null);
 
   const { data: applications, isLoading, isError, refetch } = useSellerApplications();
   const usersQuery = useAdminUsers({ page: 1, limit: 100 });
   const owners = useMemo(() => {
-    const map = new Map<string, { name: string; email: string }>();
-    for (const u of usersQuery.data?.data ?? []) map.set(u._id, { name: u.name, email: u.email });
+    const map = new Map<string, { name: string; email: string; isBanned: boolean }>();
+    for (const u of usersQuery.data?.data ?? []) map.set(u._id, { name: u.name, email: u.email, isBanned: u.isBanned });
     return map;
   }, [usersQuery.data]);
 
@@ -36,6 +37,20 @@ export default function AdminSellersPage() {
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
     },
     onError: (e) => toast.danger("Could not review application", { description: apiErrorMessage(e) }),
+  });
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ["admin", "seller-applications"] });
+    queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+  };
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteSellerApplication(id),
+    onSuccess: () => { toast.success("Application deleted"); invalidate(); },
+    onError: (e) => toast.danger("Could not delete application", { description: apiErrorMessage(e) }),
+  });
+  const banMutation = useMutation({
+    mutationFn: (v: { id: string; isBanned: boolean }) => banUser(v.id, v.isBanned),
+    onSuccess: (_d, v) => { toast.success(v.isBanned ? "Seller banned" : "Seller unbanned"); invalidate(); },
+    onError: (e) => toast.danger("Could not update ban", { description: apiErrorMessage(e) }),
   });
 
   const rows = (applications ?? []).filter((a) => {
@@ -91,17 +106,21 @@ export default function AdminSellersPage() {
                       {a.businessDescription ? <span className="block text-sm text-ink-soft">{a.businessDescription}</span> : null}
                     </td>
                     <td className="px-4 py-3">{owner ? <><span className="block">{owner.name}</span><span className="block text-sm text-ink-soft">{owner.email}</span></> : a.userId.slice(-8)}</td>
-                    <td className="px-4 py-3"><StatusBadge value={a.status} /></td>
+                    <td className="px-4 py-3"><StatusBadge value={a.status} />{owner?.isBanned ? <span className="ml-2"><StatusBadge value="rejected" label="Banned" /></span> : null}</td>
                     <td className="px-4 py-3 whitespace-nowrap">{formatDate(a.createdAt)}</td>
                     <td className="px-4 py-3">
-                      {a.status === "pending" ? (
-                        <span className="flex flex-wrap gap-2">
-                          <AppButton size="sm" onPress={() => setDecision({ id: a._id, business: a.businessName, value: "approved" })}>Approve</AppButton>
-                          <AppButton size="sm" variant="danger" onPress={() => setDecision({ id: a._id, business: a.businessName, value: "rejected" })}>Reject</AppButton>
-                        </span>
-                      ) : (
-                        <span className="text-sm text-ink-soft">Reviewed {a.reviewedAt ? formatDate(a.reviewedAt) : ""}</span>
-                      )}
+                      <span className="flex flex-wrap gap-2">
+                        {a.status !== "approved" ? <AppButton size="sm" onPress={() => setDecision({ id: a._id, business: a.businessName, value: "approved" })}>Approve</AppButton> : null}
+                        {a.status !== "rejected" ? <AppButton size="sm" variant="danger" onPress={() => setDecision({ id: a._id, business: a.businessName, value: "rejected" })}>Reject</AppButton> : null}
+                        <AppButton size="sm" variant="danger" onPress={() => setDecision({ id: a._id, business: a.businessName, value: "deleted" })}>Delete</AppButton>
+                        {a.status === "approved" && owner ? (
+                          owner.isBanned ? (
+                            <AppButton size="sm" variant="secondary" onPress={() => setBanTarget({ userId: a.userId, name: owner.name, banned: true })}>Unban</AppButton>
+                          ) : (
+                            <AppButton size="sm" variant="danger" onPress={() => setBanTarget({ userId: a.userId, name: owner.name, banned: false })}>Ban</AppButton>
+                          )
+                        ) : null}
+                      </span>
                     </td>
                     <td className="px-4 py-3">
                       <Link href="/dashboard/admin/listings" className="font-semibold whitespace-nowrap text-pine hover:underline">View listings</Link>
@@ -115,13 +134,34 @@ export default function AdminSellersPage() {
       )}
       <ConfirmDialog
         isOpen={Boolean(decision)}
-        title={decision?.value === "approved" ? "Approve this seller?" : "Reject this application?"}
-        description={decision?.value === "approved" ? `${decision?.business} will become an approved seller and can list items.` : `${decision?.business} will not be able to sell on Bechedaw.`}
-        confirmLabel={decision?.value === "approved" ? "Approve seller" : "Reject application"}
-        danger={decision?.value === "rejected"}
-        isPending={reviewMutation.isPending}
+        title={decision?.value === "approved" ? "Approve this seller?" : decision?.value === "rejected" ? "Reject this application?" : "Delete this application?"}
+        description={
+          decision?.value === "approved"
+            ? `${decision?.business} will become an approved seller and can list items.`
+            : decision?.value === "rejected"
+              ? `${decision?.business} will not be able to sell on Bechedaw.`
+              : `${decision?.business} will be removed from seller applications and its owner will become a buyer again (they can apply later).`
+        }
+        confirmLabel={decision?.value === "approved" ? "Approve seller" : decision?.value === "rejected" ? "Reject application" : "Delete application"}
+        danger={decision?.value !== "approved"}
+        isPending={decision?.value === "deleted" ? deleteMutation.isPending : reviewMutation.isPending}
         onClose={() => setDecision(null)}
-        onConfirm={() => { if (decision) reviewMutation.mutate({ id: decision.id, decision: decision.value }); setDecision(null); }}
+        onConfirm={() => {
+          if (!decision) return;
+          if (decision.value === "deleted") deleteMutation.mutate(decision.id);
+          else reviewMutation.mutate({ id: decision.id, decision: decision.value });
+          setDecision(null);
+        }}
+      />
+      <ConfirmDialog
+        isOpen={Boolean(banTarget)}
+        title={banTarget?.banned ? "Unban this seller?" : "Ban this seller?"}
+        description={banTarget?.banned ? `${banTarget.name} will be able to use Bechedaw again.` : `${banTarget?.name} will be blocked (403) from the API until unbanned.`}
+        confirmLabel={banTarget?.banned ? "Unban seller" : "Ban seller"}
+        danger={!banTarget?.banned}
+        isPending={banMutation.isPending}
+        onClose={() => setBanTarget(null)}
+        onConfirm={() => { if (banTarget) banMutation.mutate({ id: banTarget.userId, isBanned: !banTarget.banned }); setBanTarget(null); }}
       />
     </div>
   );

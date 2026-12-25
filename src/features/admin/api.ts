@@ -26,6 +26,9 @@ export function fetchSellerApplications(params: Query = {}) {
 export function reviewSellerApplication(id: string, decision: "approved" | "rejected") {
   return api.patch<SellerApplication>(`/admin/seller-applications/${id}/review`, { decision });
 }
+export function deleteSellerApplication(id: string) {
+  return api.del<SellerApplication>(`/admin/seller-applications/${id}`);
+}
 export function fetchAdminListings(params: Query = {}) {
   return api.getPage<Listing>("/admin/listings", params);
 }
