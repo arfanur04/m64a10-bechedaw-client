@@ -7,7 +7,9 @@ import { useSession } from "@/lib/auth-client";
 export function useMe() {
   const { data: session } = useSession();
   return useQuery({
-    queryKey: ["users", "me"],
+    // Keyed by user so switching accounts in the same tab can't serve the
+    // previous account's profile from cache.
+    queryKey: ["users", "me", session?.user?.id ?? "guest"],
     queryFn: fetchMe,
     enabled: Boolean(session?.user),
   });
@@ -16,7 +18,7 @@ export function useMe() {
 export function useMySellerApplications() {
   const { data: session } = useSession();
   return useQuery({
-    queryKey: ["seller-applications", "me"],
+    queryKey: ["seller-applications", "me", session?.user?.id ?? "guest"],
     queryFn: fetchMySellerApplications,
     enabled: Boolean(session?.user),
   });
