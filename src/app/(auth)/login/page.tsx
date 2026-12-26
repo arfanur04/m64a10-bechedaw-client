@@ -9,13 +9,14 @@ import { toast } from "@heroui/react";
 import { GOOGLE_WELCOME_KEY, signIn } from "@/lib/auth-client";
 import { clearTokenCache } from "@/lib/api-client";
 import { loginSchema, type LoginInput } from "@/features/auth/schemas";
-import { postLoginPath } from "@/features/auth/redirect";
+import { resolvePostLoginPath } from "@/features/auth/redirect";
+import { safeInternalPath } from "@/features/auth/return-path";
 import { Field, inputClass } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
 import { AppButton } from "@/components/ui/button";
 import { PriceTag } from "@/components/ui/price-tag";
 
-function GoogleButton() {
+function GoogleButton({ returnPath }: { returnPath: string | null }) {
   const [enabled, setEnabled] = useState(false);
   useEffect(() => {
     fetch("/api/auth-config")
@@ -33,7 +34,10 @@ function GoogleButton() {
         } catch {
           // Storage unavailable (private mode): fall through without the welcome toast.
         }
-        void signIn.social({ provider: "google", callbackURL: "/" });
+        // Land on /post-login first: the role (needed to vet a dashboard
+        // return address) is only known once the OAuth session exists.
+        const callbackURL = returnPath ? `/post-login?next=${encodeURIComponent(returnPath)}` : "/post-login";
+        void signIn.social({ provider: "google", callbackURL });
       }}
       className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl bg-white font-semibold ring-1 ring-line transition hover:bg-paper"
     >
@@ -52,6 +56,7 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") ?? searchParams.get("redirect");
+  const returnPath = safeInternalPath(callbackUrl);
   const {
     register,
     handleSubmit,
@@ -66,7 +71,7 @@ function LoginForm() {
     }
     clearTokenCache();
     toast.success("Welcome back");
-    const path = callbackUrl && callbackUrl.startsWith("/") ? callbackUrl : await postLoginPath();
+    const path = await resolvePostLoginPath(returnPath);
     router.push(path);
     router.refresh();
   };
@@ -77,7 +82,7 @@ function LoginForm() {
       <h1 className="mt-4 text-3xl font-bold">Log in to Bechedaw</h1>
       <p className="mt-1.5 text-ink-soft">Continue with Google too — or use your email below.</p>
       <div className="mt-6">
-        <GoogleButton />
+        <GoogleButton returnPath={returnPath} />
       </div>
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4 rounded-3xl bg-white p-6 ring-1 ring-line" noValidate>
         <Field label="Email" htmlFor="login-email" error={errors.email?.message}>

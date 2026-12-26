@@ -12,6 +12,7 @@ import { PriceTag } from "@/components/ui/price-tag";
 import { Logo } from "@/components/layout/logo";
 import { NotificationsBell } from "@/components/layout/notifications-bell";
 import { cn } from "@/lib/cn";
+import { safeInternalPath } from "@/features/auth/return-path";
 
 const LINKS = [
 	{ href: "/", label: "Home" },
@@ -66,6 +67,10 @@ export function Navbar() {
 	const user = session?.user;
 	const role = me?.role ?? (user as { role?: string } | undefined)?.role;
 	const dashboardPath = dashboardPathForRole(role);
+	// Arriving at login from another page returns there after login; from
+	// home or an auth page there is nothing to return to.
+	const currentPath = safeInternalPath(pathname);
+	const loginHref = currentPath && currentPath !== "/" ? `/login?callbackUrl=${encodeURIComponent(currentPath)}` : "/login";
 	const ordersPath =
 		role === "admin"
 			? "/dashboard/admin/orders"
@@ -156,7 +161,7 @@ export function Navbar() {
 					{!user ? (
 						<>
 							<Link
-								href="/login"
+								href={loginHref}
 								className="hidden rounded-xl px-3 py-2 text-[15px] font-semibold hover:bg-paper sm:block"
 							>
 								Log in
@@ -317,7 +322,7 @@ export function Navbar() {
 						{!user ? (
 							<div className="mt-2 flex gap-2">
 								<Link
-									href="/login"
+									href={loginHref}
 									onClick={() => setMobileOpen(false)}
 									className="flex-1 rounded-xl px-4 py-2.5 text-center font-semibold ring-1 ring-line"
 								>

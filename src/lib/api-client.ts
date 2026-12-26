@@ -1,6 +1,7 @@
 import { toast } from "@heroui/react";
 import { authClient } from "@/lib/auth-client";
 import type { PaginationMeta } from "@/features/shared/types";
+import { safeInternalPath } from "@/features/auth/return-path";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1";
 
@@ -114,9 +115,11 @@ async function handleUnauthorized() {
     // already signed out
   }
   if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+    // Carry the current page so login can return the user here afterwards.
+    const target = safeInternalPath(`${window.location.pathname}${window.location.search}`);
+    const loginUrl = target && target !== "/" ? `/login?callbackUrl=${encodeURIComponent(target)}` : "/login";
     // Outside React (non-component fetcher) — a hard navigation is intentional here.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.href = "/login";
+    window.location.href = loginUrl;
   }
 }
 

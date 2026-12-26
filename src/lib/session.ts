@@ -1,22 +1,13 @@
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { auth, type SessionUser } from "@/lib/auth";
-import type { Role } from "@/features/shared/types";
 
+/**
+ * Server-side session lookup for dashboard layouts. The layouts run this on
+ * every request, so refreshing a private page never bounces a logged-in
+ * user to login; with no session they render <LoginRedirect>, which carries
+ * the requested page to /login as the post-login return address.
+ */
 export async function getServerSessionUser(): Promise<SessionUser | null> {
   const session = await auth.api.getSession({ headers: await headers() });
   return session?.user ?? null;
-}
-
-/**
- * Server-side dashboard guard: no session → login, wrong role → /unauthorized.
- * Runs in the dashboard layout so refreshing a private page never bounces a
- * logged-in user to login.
- */
-export async function requireDashboardRole(role: Role): Promise<SessionUser> {
-  const user = await getServerSessionUser();
-  if (!user) redirect("/login");
-  const actual = (user as SessionUser & { role?: string }).role;
-  if (actual !== role) redirect("/unauthorized");
-  return user;
 }

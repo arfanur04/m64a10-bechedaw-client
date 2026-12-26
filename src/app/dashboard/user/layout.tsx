@@ -1,8 +1,12 @@
-import { requireDashboardRole } from "@/lib/session";
+import { redirect } from "next/navigation";
+import { getServerSessionUser } from "@/lib/session";
+import { LoginRedirect } from "@/components/auth/login-redirect";
 import { UserDashboardShell } from "@/components/dashboard/shells";
 
 export default async function UserDashboardLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireDashboardRole("user");
+  const user = await getServerSessionUser();
+  if (!user) return <LoginRedirect />;
+  if ((user as { role?: string }).role !== "user") redirect("/unauthorized");
   return (
     <UserDashboardShell userName={user.name} userEmail={user.email} avatarUrl={user.image ?? undefined}>
       {children}
