@@ -2,22 +2,83 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { MongoClient } from "mongodb";
+import { MongoClient, type ClientSessionOptions, type CollectionOptions, type Db } from "mongodb";
+import { attachDatabasePool } from "@vercel/functions";
 
 declare global {
-  // Cache the MongoClient across dev hot-reloads / serverless invocations.
+  // Cache the MongoClient across dev hot-reloads / serverless invocations,
+  // in production too: one client (one small pool) per warm instance.
   var _bechedawMongoClient: MongoClient | undefined;
 }
-
-const client = globalThis._bechedawMongoClient ?? new MongoClient(process.env.MONGODB_URI!);
-if (process.env.NODE_ENV !== "production") globalThis._bechedawMongoClient = client;
 
 /**
  * Database name comes from MONGODB_DB (set in .env.local / .env.example);
  * the API server reads the same variable, so both apps share one DB — the
  * API looks users up by _id in its `users` collection.
  */
-const db = client.db(process.env.MONGODB_DB ?? "m64a10-bechedaw");
+const DB_NAME = process.env.MONGODB_DB ?? "m64a10-bechedaw";
+
+/**
+ * Driver v7 failure mode behind "MongoTopologyClosedError: Topology is
+ * closed" on Vercel: when the first connect fails, the driver closes the
+ * topology but keeps it attached to the client, and auto-connect only
+ * reconnects when topology is null — so every later operation on that warm
+ * instance fails. The topology is internal (excluded from public types);
+ * isDestroyed() is true once its state is CLOSED.
+ */
+function clientTopologyDestroyed(client: MongoClient): boolean {
+  const topology = (client as unknown as { topology?: { isDestroyed?: () => boolean } }).topology;
+  return topology?.isDestroyed?.() ?? false;
+}
+
+function createMongoClient(): MongoClient {
+  const client = new MongoClient(process.env.MONGODB_URI!, {
+    appName: "bechedaw-client",
+    // Serverless sizing: each warm instance holds a tiny pool, released
+    // quickly when idle (Vercel's MongoDB guidance suggests ~5s idle).
+    maxPoolSize: 5,
+    minPoolSize: 0,
+    maxIdleTimeMS: 5000,
+    serverSelectionTimeoutMS: 5000,
+  });
+  // Fluid compute: close idle connections before the instance suspends, so
+  // a resumed instance never reuses stale sockets. No-op off Vercel.
+  attachDatabasePool(client);
+  // Connect explicitly at creation. A failed connect poisons this client's
+  // topology, so discard it from the cache — the next getMongoClient()
+  // builds a fresh one instead of reusing the closed client.
+  void client.connect().catch((error: unknown) => {
+    if (globalThis._bechedawMongoClient === client) globalThis._bechedawMongoClient = undefined;
+    console.error("[auth] MongoDB connect failed; cached client discarded", error);
+  });
+  return client;
+}
+
+function getMongoClient(): MongoClient {
+  const cached = globalThis._bechedawMongoClient;
+  if (cached && !clientTopologyDestroyed(cached)) return cached;
+  const client = createMongoClient();
+  globalThis._bechedawMongoClient = client;
+  return client;
+}
+
+// Start connecting at module load (the explicit connect lives in createMongoClient).
+getMongoClient();
+
+/**
+ * Thin facades handed to the adapter: resolve the current cached client on
+ * every call, so a discarded/replaced client is picked up immediately by
+ * the already-constructed adapter. The adapter only calls db.collection(),
+ * plus client.startSession() / client.db("admin") for transactions.
+ */
+const db = {
+  collection: (name: string, options?: CollectionOptions) => getMongoClient().db(DB_NAME).collection(name, options),
+} as unknown as Db;
+
+const client = {
+  db: (name?: string) => getMongoClient().db(name),
+  startSession: (options?: ClientSessionOptions) => getMongoClient().startSession(options),
+} as unknown as MongoClient;
 
 const hasGoogle = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
