@@ -89,6 +89,9 @@ function CheckoutForm() {
       <PageTitle title="Checkout" subtitle="Your payment is verified by our server after Stripe." />
       <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 rounded-3xl bg-white p-6 ring-1 ring-line" noValidate>
+          <Field label="Email" htmlFor="ship-email" hint="Your account email, used for order updates">
+            <input id="ship-email" type="email" autoComplete="email" value={session?.user?.email ?? ""} readOnly disabled className={inputClass} />
+          </Field>
           <Field label="Full name" htmlFor="ship-name" error={errors.name?.message} hint="Receiver name">
             <input id="ship-name" placeholder="Receiver name" autoComplete="name" className={inputClass} {...register("name")} />
           </Field>
