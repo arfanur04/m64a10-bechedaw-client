@@ -26,10 +26,11 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
   const avatarFilePreview = useFilePreviewUrl(avatarFile);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const [avatarLightbox, setAvatarLightbox] = useState(false);
-  const clearAvatarFile = () => {
-    setAvatarFile(null);
-    if (avatarInputRef.current) avatarInputRef.current.value = "";
-  };
+  // Keep the uncontrolled file input in sync: whenever no file is selected
+  // (removed via ×, or cleared after a successful save) empty the input too.
+  useEffect(() => {
+    if (!avatarFile && avatarInputRef.current) avatarInputRef.current.value = "";
+  }, [avatarFile]);
   const {
     register,
     handleSubmit,
@@ -85,6 +86,10 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
         body.businessDescription = values.businessDescription || undefined;
       }
       await updateProfile(body);
+      // The photo is saved — drop the picked file so the input clears and
+      // the preview switches back to the stored profile image. On upload
+      // failure the selection stays, so the user can retry.
+      if (uploadedAvatarUrl) setAvatarFile(null);
       toast.success("Profile saved");
       queryClient.invalidateQueries({ queryKey: ["users", "me"] });
     } catch (e) {
@@ -98,25 +103,20 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 rounded-2xl bg-white p-6 ring-1 ring-line" noValidate>
       <div className="flex flex-wrap items-center gap-4">
         <span className="relative shrink-0">
-          {avatarFilePreview ? (
+          {avatarSrc ? (
             <button
               type="button"
               onClick={() => setAvatarLightbox(true)}
-              aria-label="Preview selected photo"
+              aria-label="Preview profile photo"
               title="Preview image"
               className="block h-16 w-16 cursor-pointer overflow-hidden rounded-full ring-1 ring-line transition hover:ring-marigold"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={avatarFilePreview} alt={me.name} className="h-full w-full object-cover" />
+              <img src={avatarSrc} alt={me.name} className="h-full w-full object-cover" />
             </button>
           ) : (
             <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-ink font-heading text-xl font-bold text-marigold">
-              {avatarSrc ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={avatarSrc} alt={me.name} className="h-full w-full object-cover" />
-              ) : (
-                me.name.slice(0, 1).toUpperCase()
-              )}
+              {me.name.slice(0, 1).toUpperCase()}
             </span>
           )}
           {avatarFilePreview ? (
@@ -124,7 +124,7 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
               type="button"
               aria-label="Remove selected photo"
               title="Remove image"
-              onClick={clearAvatarFile}
+              onClick={() => setAvatarFile(null)}
               className="absolute -top-1.5 -right-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-white shadow transition hover:bg-rosewood"
             >
               <X className="h-3 w-3" aria-hidden />
@@ -172,10 +172,10 @@ export function ProfileForm({ seller = false }: { seller?: boolean }) {
       <AppButton type="submit" isPending={isSubmitting} isDisabled={isSubmitting}>
         Save changes
       </AppButton>
-      {avatarLightbox && avatarFilePreview ? (
-        <Lightbox label="Selected avatar" onClose={() => setAvatarLightbox(false)}>
+      {avatarLightbox && avatarSrc ? (
+        <Lightbox label="Profile photo" onClose={() => setAvatarLightbox(false)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={avatarFilePreview} alt="Selected avatar" className="max-h-[88vh] w-auto max-w-full rounded-xl object-contain" />
+          <img src={avatarSrc} alt="Profile photo" className="max-h-[88vh] w-auto max-w-full rounded-xl object-contain" />
         </Lightbox>
       ) : null}
     </form>
