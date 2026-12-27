@@ -13,6 +13,10 @@ export function fetchTestimonials() {
   return api.get<Review[]>("/reviews/testimonials", undefined, false);
 }
 
+export function updateReview(id: string, body: { rating?: number; comment?: string }) {
+  return api.patch<Review>(`/reviews/${id}`, body);
+}
+
 export function deleteReview(id: string) {
   return api.del(`/reviews/${id}`);
 }

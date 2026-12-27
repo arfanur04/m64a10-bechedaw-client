@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "@heroui/react";
-import Image from "next/image";
+import { X } from "lucide-react";
 import { useCategories } from "@/features/categories/hooks";
 import { createListing, updateListing } from "@/features/listings/api";
 import { listingSchema, CONDITIONS, type ListingInput } from "@/features/listings/schemas";
@@ -14,8 +14,10 @@ import { listingCategoryId } from "@/features/shared/types";
 import { Field, inputClass } from "@/components/ui/field";
 import { AppButton } from "@/components/ui/button";
 import { apiErrorMessage } from "@/lib/errors";
-import { needsUnoptimized } from "@/lib/image-utils";
-import { ClearablePreview, useFilePreviewUrls } from "@/components/ui/file-preview";
+import { useFilePreviewUrls } from "@/components/ui/file-preview";
+import { Lightbox } from "@/components/ui/lightbox";
+
+const MAX_IMAGES = 5;
 
 interface ListingFormProps {
   listing?: Listing;
@@ -26,6 +28,8 @@ export function ListingForm({ listing }: ListingFormProps) {
   const { data: categories, isLoading: catsLoading } = useCategories();
   const [files, setFiles] = useState<File[]>([]);
   const filePreviews = useFilePreviewUrls(files);
+  const [existingImages, setExistingImages] = useState<string[]>(listing?.images ?? []);
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const imagesInputRef = useRef<HTMLInputElement>(null);
   const isEdit = Boolean(listing);
 
@@ -55,6 +59,9 @@ export function ListingForm({ listing }: ListingFormProps) {
     formData.set("categoryId", values.categoryId);
     formData.set("condition", values.condition);
     formData.set("location", values.location);
+    // On edit, send the retained current photos so deletions/replacements
+    // made in the photo modal persist (the server merges these with uploads).
+    if (isEdit) formData.set("images", JSON.stringify(existingImages));
     files.forEach((f) => formData.append("images", f));
     try {
       if (isEdit && listing) {
@@ -104,7 +111,7 @@ export function ListingForm({ listing }: ListingFormProps) {
           <input id="listing-location" placeholder="Area, district" className={inputClass} {...register("location")} />
         </Field>
       </div>
-      <Field label="Images" htmlFor="listing-images" hint="Up to 5 photos (jpeg, png, webp) — uploaded to the marketplace API">
+      <Field label="Images" htmlFor="listing-images" hint={`Up to ${MAX_IMAGES} photos total (jpeg, png, webp) — click a photo to preview it, × removes it`}>
         <input
           id="listing-images"
           ref={imagesInputRef}
@@ -114,8 +121,9 @@ export function ListingForm({ listing }: ListingFormProps) {
           className={inputClass}
           onChange={(e) => {
             const picked = Array.from(e.target.files ?? []);
-            if (picked.length > 5) toast.warning("Only the first 5 images will be used");
-            setFiles(picked.slice(0, 5));
+            const room = Math.max(0, MAX_IMAGES - existingImages.length);
+            if (picked.length > room) toast.warning(`Only the first ${room} new photo${room === 1 ? "" : "s"} will be used (${MAX_IMAGES} photos total)`);
+            setFiles(picked.slice(0, room));
           }}
         />
       </Field>
@@ -124,37 +132,79 @@ export function ListingForm({ listing }: ListingFormProps) {
           <p className="mb-2 text-sm font-semibold">Selected photos</p>
           <div className="flex flex-wrap gap-2">
             {filePreviews.map((src, i) => (
-              <ClearablePreview
-                key={i}
-                src={src}
-                alt={files[i]?.name ?? "Selected photo"}
-                className="h-20 w-24 rounded-xl"
-                onClear={() => {
-                  setFiles((prev) => prev.filter((_, idx) => idx !== i));
-                  if (imagesInputRef.current) imagesInputRef.current.value = "";
-                }}
-              />
+              <span key={i} className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setLightboxSrc(src)}
+                  aria-label="Preview selected photo"
+                  title="Preview image"
+                  className="block h-20 w-24 cursor-pointer overflow-hidden rounded-xl ring-1 ring-line transition hover:ring-marigold"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt={files[i]?.name ?? "Selected photo"} className="h-full w-full object-cover" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Remove selected photo"
+                  title="Remove image"
+                  onClick={() => {
+                    setFiles((prev) => prev.filter((_, idx) => idx !== i));
+                    if (imagesInputRef.current) imagesInputRef.current.value = "";
+                  }}
+                  className="absolute -top-1.5 -right-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-white shadow transition hover:bg-rosewood"
+                >
+                  <X className="h-3 w-3" aria-hidden />
+                </button>
+              </span>
             ))}
           </div>
         </div>
       ) : null}
-      {isEdit && listing?.images?.length ? (
+      {isEdit && existingImages.length ? (
         <div>
           <p className="mb-2 text-sm font-semibold">Current photos</p>
           <div className="flex flex-wrap gap-2">
-            {listing.images.map((src, i) => (
-              <span key={i} className="relative h-20 w-24 overflow-hidden rounded-xl ring-1 ring-line">
-                <Image src={src} alt="" fill unoptimized={needsUnoptimized(src)} sizes="96px" className="object-cover" />
+            {existingImages.map((src, i) => (
+              <span key={src + i} className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setLightboxSrc(src)}
+                  aria-label="Preview current photo"
+                  title="Preview image"
+                  className="block h-20 w-24 cursor-pointer overflow-hidden rounded-xl ring-1 ring-line transition hover:ring-marigold"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt="" className="h-full w-full object-cover" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Remove current photo"
+                  title="Remove image"
+                  onClick={() => setExistingImages((prev) => prev.filter((_, idx) => idx !== i))}
+                  className="absolute -top-1.5 -right-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-white shadow transition hover:bg-rosewood"
+                >
+                  <X className="h-3 w-3" aria-hidden />
+                </button>
               </span>
             ))}
           </div>
-          {files.length ? <p className="mt-2 text-sm text-ink-soft">New photos you picked will be added in front of these.</p> : null}
+          <p className="mt-2 text-sm text-ink-soft">
+            {files.length ? "New photos you picked will be added in front of these. " : ""}
+            Click a photo to preview it, × to remove it — changes save with the listing.
+          </p>
         </div>
       ) : null}
       <AppButton type="submit" isPending={isSubmitting} isDisabled={isSubmitting}>
         {isEdit ? "Save changes" : "Send for approval"}
       </AppButton>
       <p className="text-sm text-ink-soft">An admin approves it before buyers can see it. Items with confirmed orders keep their price.</p>
+
+      {lightboxSrc ? (
+        <Lightbox label="Listing photo" onClose={() => setLightboxSrc(null)}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={lightboxSrc} alt="Listing photo" className="max-h-[88vh] w-auto max-w-full rounded-xl object-contain" />
+        </Lightbox>
+      ) : null}
     </form>
   );
 }

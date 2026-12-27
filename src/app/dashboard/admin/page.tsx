@@ -103,7 +103,7 @@ export default function AdminOverviewPage() {
                   <td className="py-2.5">{c.listings}</td>
                   <td className="py-2.5">{c.views}</td>
                   <td className="py-2.5 text-ink-soft">
-                    {a.ordersByStatus.map((s) => `${s.status}: ${s.count}`).join(" · ")}
+                    {c.ordersByStatus.map((s) => `${s.status}: ${s.count}`).join(" · ") || "No orders"}
                   </td>
                 </tr>
               ))}

@@ -5,19 +5,103 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Star, Trash2 } from "lucide-react";
-import { toast } from "@heroui/react";
+import { Modal, toast } from "@heroui/react";
 import { useAdminListings } from "@/features/admin/hooks";
 import { adminDeleteListing, setListingFeatured, setListingStatus } from "@/features/admin/api";
-import { listingSeller } from "@/features/shared/types";
+import { listingCategoryName, listingSeller, type Listing } from "@/features/shared/types";
 import { TableToolbar } from "@/components/dashboard/table-toolbar";
 import { EmptyState, ErrorState, PageTitle, SkeletonTable } from "@/components/ui/states";
 import { Pagination } from "@/components/ui/pagination";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { apiErrorMessage } from "@/lib/errors";
-import { formatBDT } from "@/lib/format";
+import { conditionLabel, formatBDT, formatDate } from "@/lib/format";
+import { fallbackListingImage, isPlaceholderImage } from "@/lib/image-utils";
+import { AppButton } from "@/components/ui/button";
 import { inputClass } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
+
+/**
+ * Admin-only listing detail. The public listing page only serves active
+ * listings, so pending/rejected records are reviewed here instead — the
+ * admin list already carries the full listing (images, description, seller).
+ */
+function ListingDetailModal({ listing, onClose }: { listing: Listing; onClose: () => void }) {
+  const [selected, setSelected] = useState(0);
+  const seller = listingSeller(listing);
+  const images = (listing.images ?? []).filter((src) => !isPlaceholderImage(src));
+  const gallery = images.length ? images : [fallbackListingImage(listing.title, listingCategoryName(listing))];
+  const mainImage = gallery[selected] ?? gallery[0]!;
+  const details: Array<[string, string]> = [
+    ["Price", formatBDT(listing.price)],
+    ["Condition", conditionLabel(listing.condition)],
+    ["Category", listingCategoryName(listing)],
+    ["Location", listing.location],
+    ["Seller", seller?.businessName ?? seller?.name ?? "Seller"],
+    ["Views", String(listing.views)],
+    ["Listed", formatDate(listing.createdAt)],
+  ];
+
+  return (
+    <Modal isOpen onOpenChange={(open) => !open && onClose()}>
+      <Modal.Trigger className="hidden" aria-hidden tabIndex={-1} />
+      <Modal.Backdrop>
+        <Modal.Container size="lg">
+          <Modal.Dialog>
+            <Modal.Header>
+              <Modal.Heading>{listing.title}</Modal.Heading>
+            </Modal.Header>
+            <Modal.Body>
+              <div className="max-h-[75vh] space-y-4 overflow-y-auto pr-1">
+                <div className="overflow-hidden rounded-xl ring-1 ring-line">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={mainImage} alt={listing.title} className="h-56 w-full object-cover sm:h-72" />
+                </div>
+                {gallery.length > 1 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {gallery.map((src, i) => (
+                      <button
+                        key={src + i}
+                        type="button"
+                        onClick={() => setSelected(i)}
+                        aria-label={`Photo ${i + 1}`}
+                        className={cn("h-14 w-[4.5rem] shrink-0 overflow-hidden rounded-lg ring-1 transition hover:ring-marigold sm:h-16 sm:w-20", i === selected ? "ring-marigold" : "ring-line")}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={src} alt="" className="h-full w-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+                <p className="text-[15px] whitespace-pre-line">{listing.description}</p>
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[15px] sm:grid-cols-3">
+                  {details.map(([label, value]) => (
+                    <div key={label}>
+                      <dt className="text-ink-soft">{label}</dt>
+                      <dd className="font-medium">{value}</dd>
+                    </div>
+                  ))}
+                  <div>
+                    <dt className="text-ink-soft">Status</dt>
+                    <dd><StatusBadge value={listing.status} /></dd>
+                  </div>
+                </dl>
+              </div>
+            </Modal.Body>
+            <Modal.Footer>
+              {listing.status === "active" ? (
+                <a href={`/listings/${listing._id}`} className="inline-flex h-10 items-center rounded-xl bg-marigold px-4 font-semibold text-ink transition hover:bg-marigold-dark">
+                  View public listing
+                </a>
+              ) : null}
+              <AppButton variant="secondary" onPress={onClose}>Close</AppButton>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
+    </Modal>
+  );
+}
 
 function AdminListingsContent() {
   const queryClient = useQueryClient();
@@ -29,6 +113,7 @@ function AdminListingsContent() {
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
   const [toRemove, setToRemove] = useState<{ id: string; title: string } | null>(null);
+  const [viewing, setViewing] = useState<Listing | null>(null);
 
   const { data, isLoading, isError, refetch } = useAdminListings({ search: search || undefined, status: status || undefined, sellerId: sellerId || undefined, sort, page, limit: 12 });
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin", "listings"] });
@@ -111,7 +196,13 @@ function AdminListingsContent() {
                   return (
                     <tr key={l._id}>
                       <td className="px-4 py-3">
-                        <Link href={`/listings/${l._id}`} className="font-medium hover:text-pine">{l.title}</Link>
+                        {l.status === "active" ? (
+                          <Link href={`/listings/${l._id}`} className="font-medium hover:text-pine">{l.title}</Link>
+                        ) : (
+                          // The public page only serves active listings, so
+                          // pending/rejected/sold titles open the admin detail view.
+                          <button type="button" onClick={() => setViewing(l)} className="font-medium hover:text-pine">{l.title}</button>
+                        )}
                       </td>
                       <td className="px-4 py-3">{seller?.businessName ?? seller?.name ?? (typeof l.sellerId === "string" ? l.sellerId.slice(-8) : "Seller")}</td>
                       <td className="px-4 py-3 whitespace-nowrap">{formatBDT(l.price)}</td>
@@ -128,7 +219,7 @@ function AdminListingsContent() {
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span className="flex flex-wrap gap-2">
-                          <Link href={`/listings/${l._id}`} className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-semibold ring-1 ring-line hover:bg-paper">View</Link>
+                          <button type="button" onClick={() => setViewing(l)} className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-semibold ring-1 ring-line hover:bg-paper">View</button>
                           {l.status === "pending" ? (
                             <>
                               <button type="button" onClick={() => statusMutation.mutate({ id: l._id, status: "active" })} className="inline-flex h-8 items-center rounded-lg bg-marigold px-3 text-sm font-semibold text-ink hover:bg-marigold-dark">Approve</button>
@@ -153,6 +244,7 @@ function AdminListingsContent() {
           <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPage={setPage} />
         </>
       )}
+      {viewing ? <ListingDetailModal key={viewing._id} listing={viewing} onClose={() => setViewing(null)} /> : null}
       <ConfirmDialog
         isOpen={Boolean(toRemove)}
         title="Remove this listing?"

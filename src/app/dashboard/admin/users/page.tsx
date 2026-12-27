@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/states";
 import { Pagination } from "@/components/ui/pagination";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Lightbox } from "@/components/ui/lightbox";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { apiErrorMessage } from "@/lib/errors";
 import { formatBDT, formatDate, shortOrderId } from "@/lib/format";
@@ -31,6 +32,7 @@ export default function AdminUsersPage() {
 	} | null>(null);
 
 	const [expanded, setExpanded] = useState<string | null>(null);
+	const [avatarPreview, setAvatarPreview] = useState<{ src: string; name: string } | null>(null);
 	const { data: detail } = useAdminUserDetail(expanded);
 
 	const { data, isLoading, isError, refetch } = useAdminUsers({
@@ -109,18 +111,8 @@ export default function AdminUsersPage() {
 						<table className="w-full min-w-[820px] text-left text-[15px]">
 							<thead>
 								<tr className="border-b border-line text-sm text-ink-soft">
-									<th
-										scope="col"
-										className="px-4 py-3 font-semibold"
-									>
-										Name
-									</th>
-									<th
-										scope="col"
-										className="px-4 py-3 font-semibold"
-									>
-										Email
-									</th>
+									<th scope="col" className="px-4 py-3 font-semibold">Avatar</th>
+									<th scope="col" className="px-4 py-3 font-semibold">User</th>
 									<th
 										scope="col"
 										className="px-4 py-3 font-semibold"
@@ -150,18 +142,38 @@ export default function AdminUsersPage() {
 							<tbody className="divide-y divide-line">
 								{data.data.map((u) => (
 									<Fragment key={u._id}><tr>
-										<td className="px-4 py-3 font-medium">
-											{u.name}
-											{u.isBanned ? (
-												<span className="ml-2">
-													<StatusBadge
-														value="rejected"
-														label="Banned"
-													/>
+										<td className="px-4 py-3">
+											{(u.profileImage ?? u.image) ? (
+												<button
+													type="button"
+													onClick={() => setAvatarPreview({ src: (u.profileImage ?? u.image) as string, name: u.name })}
+													aria-label={`View ${u.name}'s photo`}
+													title="Preview image"
+													className="block h-10 w-10 cursor-pointer overflow-hidden rounded-full ring-1 ring-line transition hover:ring-marigold"
+												>
+													{/* eslint-disable-next-line @next/next/no-img-element */}
+													<img src={u.profileImage ?? u.image} alt={u.name} className="h-full w-full object-cover" />
+												</button>
+											) : (
+												<span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-ink font-heading text-sm font-bold text-marigold" aria-hidden>
+													{u.name.slice(0, 1).toUpperCase()}
 												</span>
-											) : null}
+											)}
 										</td>
-										<td className="px-4 py-3">{u.email}</td>
+										<td className="px-4 py-3">
+											<span className="block font-medium">
+												{u.name}
+												{u.isBanned ? (
+													<span className="ml-2">
+														<StatusBadge
+															value="rejected"
+															label="Banned"
+														/>
+													</span>
+												) : null}
+											</span>
+											<span className="block text-sm text-ink-soft">{u.email}</span>
+										</td>
 										<td className="px-4 py-3 capitalize">
 											{u.role}
 											<span className="block text-xs text-ink-soft">
@@ -291,6 +303,12 @@ export default function AdminUsersPage() {
 					/>
 				</>
 			)}
+			{avatarPreview ? (
+				<Lightbox label={avatarPreview.name} onClose={() => setAvatarPreview(null)}>
+					{/* eslint-disable-next-line @next/next/no-img-element */}
+					<img src={avatarPreview.src} alt={avatarPreview.name} className="max-h-[88vh] w-auto max-w-full rounded-xl object-contain" />
+				</Lightbox>
+			) : null}
 			<ConfirmDialog
 				isOpen={Boolean(banTarget)}
 				title={banTarget?.banned ? "Unban this user?" : "Ban this user?"}

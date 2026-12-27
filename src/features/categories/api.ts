@@ -9,12 +9,12 @@ export function fetchCategory(id: string) {
   return api.get<Category>(`/categories/${id}`, undefined, false);
 }
 
-export function createCategory(body: { name: string; description?: string; image?: string; isActive?: boolean }) {
-  return api.post<Category>("/categories", body);
+export function createCategory(body: FormData) {
+  return api.postForm<Category>("/categories", body);
 }
 
-export function updateCategory(id: string, body: Partial<{ name: string; description: string; image: string; isActive: boolean }>) {
-  return api.patch<Category>(`/categories/${id}`, body);
+export function updateCategory(id: string, body: FormData) {
+  return api.patchForm<Category>(`/categories/${id}`, body);
 }
 
 export function deleteCategory(id: string) {

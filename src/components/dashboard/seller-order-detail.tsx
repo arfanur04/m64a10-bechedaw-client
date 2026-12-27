@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Check, Download, Package } from "lucide-react";
+import { Check, Download, Package, Pencil, Star } from "lucide-react";
 import { toast } from "@heroui/react";
 import { useOrder } from "@/features/orders/hooks";
 import { fetchReceipt } from "@/features/orders/api";
@@ -10,6 +10,8 @@ import { useMe } from "@/features/users/hooks";
 import { useSellerReviews } from "@/features/reviews/hooks";
 import { OrderActions } from "@/components/dashboard/order-actions";
 import { ReviewForm } from "@/components/dashboard/review-form";
+import { EditReviewModal } from "@/components/dashboard/edit-review-modal";
+import { reviewReviewer } from "@/features/shared/types";
 import { ErrorState, PageTitle } from "@/components/ui/states";
 import { AppButton } from "@/components/ui/button";
 import { PriceTag } from "@/components/ui/price-tag";
@@ -22,8 +24,9 @@ import { needsUnoptimized } from "@/lib/image-utils";
 export function SellerOrderDetail({ id, viewer }: { id: string; viewer: "buyer" | "seller" }) {
   const { data: order, isLoading, isError, refetch } = useOrder(id);
   const { data: me } = useMe();
-  const sellerReviews = useSellerReviews(viewer === "buyer" ? order?.sellerId ?? "" : "");
+  const sellerReviews = useSellerReviews(order?.sellerId ?? "");
   const [receiptBusy, setReceiptBusy] = useState(false);
+  const [editingReview, setEditingReview] = useState(false);
 
   if (isLoading) {
     return (
@@ -54,6 +57,8 @@ export function SellerOrderDetail({ id, viewer }: { id: string; viewer: "buyer" 
     const reviewerId = typeof r.reviewerId === "string" ? r.reviewerId : r.reviewerId._id;
     return reviewerId === me?._id && r.orderId === order._id;
   });
+  const orderReview = (sellerReviews.data?.data ?? []).find((r) => r.orderId === order._id);
+  const reviewEdited = Boolean(orderReview && orderReview.updatedAt && orderReview.updatedAt !== orderReview.createdAt);
 
   const address =
     typeof order.shippingAddress === "string"
@@ -125,7 +130,37 @@ export function SellerOrderDetail({ id, viewer }: { id: string; viewer: "buyer" 
             </ol>
           </section>
 
-          {viewer === "buyer" && order.status === "delivered" && !alreadyReviewed ? (
+          {orderReview ? (
+            <section id="review" className="rounded-2xl bg-white p-6 ring-1 ring-line" aria-labelledby="buyer-review-heading">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 id="buyer-review-heading" className="font-heading text-lg font-semibold">{viewer === "buyer" ? "Your review" : "Buyer review"}</h2>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="flex gap-0.5 text-marigold-dark" aria-label={`${orderReview.rating} out of 5 stars`}>
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star key={i} className={cn("h-5 w-5", i < orderReview.rating && "fill-current")} aria-hidden />
+                      ))}
+                    </span>
+                    <span className="text-sm text-ink-soft">
+                      {orderReview.rating}/5 · {formatDate(reviewEdited ? orderReview.updatedAt : orderReview.createdAt)}{reviewEdited ? " (edited)" : ""}
+                    </span>
+                  </div>
+                  {reviewReviewer(orderReview)?.name ? (
+                    <p className="mt-1 text-sm text-ink-soft">by {reviewReviewer(orderReview)?.name}</p>
+                  ) : null}
+                </div>
+                {viewer === "buyer" ? (
+                  <button type="button" onClick={() => setEditingReview(true)} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-pine ring-1 ring-line hover:bg-paper">
+                    <Pencil className="h-4 w-4" aria-hidden /> Edit review
+                  </button>
+                ) : null}
+              </div>
+              <p className="mt-3 text-[15px] whitespace-pre-line">{orderReview.comment ?? "No comment."}</p>
+              {viewer === "buyer" && editingReview ? (
+                <EditReviewModal key={orderReview._id} review={orderReview} onClose={() => setEditingReview(false)} />
+              ) : null}
+            </section>
+          ) : viewer === "buyer" && order.status === "delivered" && !alreadyReviewed ? (
             <div id="review"><ReviewForm orderId={order._id} /></div>
           ) : null}
         </div>

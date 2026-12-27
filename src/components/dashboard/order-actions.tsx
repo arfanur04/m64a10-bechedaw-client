@@ -13,7 +13,7 @@ import { apiErrorMessage } from "@/lib/errors";
 
 type ConfirmKind = "cancel" | "refund" | null;
 
-export function OrderActions({ order, viewer, detailBase = "/dashboard/user/orders" }: { order: Order; viewer: "buyer" | "seller"; detailBase?: string }) {
+export function OrderActions({ order, viewer, detailBase = "/dashboard/user/orders", hideReviewButton = false }: { order: Order; viewer: "buyer" | "seller"; detailBase?: string; hideReviewButton?: boolean }) {
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const [confirm, setConfirm] = useState<ConfirmKind>(null);
@@ -54,7 +54,7 @@ export function OrderActions({ order, viewer, detailBase = "/dashboard/user/orde
               Mark delivered
             </AppButton>
           ) : null}
-          {order.status === "delivered" ? (
+          {order.status === "delivered" && !hideReviewButton ? (
             <Link href={`${detailBase}/${order._id}#review`} className="inline-flex h-8 items-center rounded-lg bg-marigold px-3 text-sm font-semibold whitespace-nowrap text-ink hover:bg-marigold-dark">
               Leave review
             </Link>

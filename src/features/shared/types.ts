@@ -19,6 +19,7 @@ export interface Category {
   description?: string;
   image?: string;
   isActive: boolean;
+  listingCount?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -277,6 +278,12 @@ export interface AdminAnalytics {
   monthlyListings: MonthlyPoint[];
   applicationsByStatus: Array<{ status: string; count: number }>;
   approvalTrend: MonthlyPoint[];
-  popularCategories: Array<{ category: string | null; listings: number; views: number }>;
+  popularCategories: Array<{
+    categoryId?: string | null;
+    category: string | null;
+    listings: number;
+    views: number;
+    ordersByStatus: Array<{ status: string; count: number }>;
+  }>;
   paymentsByStatus: Array<{ status: string; count: number; amount: number }>;
 }

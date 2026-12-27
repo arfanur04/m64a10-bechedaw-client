@@ -4,7 +4,7 @@ import { use, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Download, Package } from "lucide-react";
+import { Check, Download, Package, Pencil, Star } from "lucide-react";
 import { toast } from "@heroui/react";
 import { useOrder } from "@/features/orders/hooks";
 import { fetchReceipt } from "@/features/orders/api";
@@ -12,6 +12,7 @@ import { useMe } from "@/features/users/hooks";
 import { useSellerReviews } from "@/features/reviews/hooks";
 import { OrderActions } from "@/components/dashboard/order-actions";
 import { ReviewForm } from "@/components/dashboard/review-form";
+import { EditReviewModal } from "@/components/dashboard/edit-review-modal";
 import { ErrorState, PageTitle } from "@/components/ui/states";
 import { AppButton } from "@/components/ui/button";
 import { PriceTag } from "@/components/ui/price-tag";
@@ -38,6 +39,7 @@ export default function BuyerOrderDetailsPage({ params }: { params: Promise<{ id
   const { data: me } = useMe();
   const sellerReviews = useSellerReviews(order?.sellerId ?? "");
   const [receiptBusy, setReceiptBusy] = useState(false);
+  const [editingReview, setEditingReview] = useState(false);
 
   if (isLoading) {
     return (
@@ -64,10 +66,11 @@ export default function BuyerOrderDetailsPage({ params }: { params: Promise<{ id
     { label: "Delivered", done: order.status === "delivered", at: order.statusHistory.find((h) => h.status === "delivered")?.changedAt },
   ];
 
-  const alreadyReviewed = (sellerReviews.data?.data ?? []).some((r) => {
+  const myReview = (sellerReviews.data?.data ?? []).find((r) => {
     const reviewerId = typeof r.reviewerId === "string" ? r.reviewerId : r.reviewerId._id;
     return reviewerId === me?._id && r.orderId === order._id;
   });
+  const reviewEdited = Boolean(myReview && myReview.updatedAt && myReview.updatedAt !== myReview.createdAt);
 
   const onDownloadReceipt = async () => {
     setReceiptBusy(true);
@@ -119,7 +122,7 @@ export default function BuyerOrderDetailsPage({ params }: { params: Promise<{ id
             </p>
             {order.refundRequested ? <p className="mt-2 text-sm font-medium text-rosewood">Refund requested — an admin is reviewing it.</p> : null}
             <div className="mt-5 flex flex-wrap gap-2">
-              <OrderActions order={order} viewer="buyer" />
+              <OrderActions order={order} viewer="buyer" hideReviewButton />
               <AppButton variant="secondary" size="sm" onPress={() => void onDownloadReceipt()} isPending={receiptBusy}>
                 <Download className="mr-1.5 h-4 w-4" aria-hidden /> Download receipt
               </AppButton>
@@ -145,12 +148,33 @@ export default function BuyerOrderDetailsPage({ params }: { params: Promise<{ id
             {order.status === "refunded" ? <p className="mt-4 text-sm font-medium text-rosewood">This order was refunded.</p> : null}
           </section>
 
-          {order.status === "delivered" && !alreadyReviewed ? (
+          {order.status === "delivered" && !myReview ? (
             <div id="review">
               <ReviewForm orderId={order._id} />
             </div>
-          ) : order.status === "delivered" && alreadyReviewed ? (
-            <p className="rounded-2xl bg-white p-6 text-ink-soft ring-1 ring-line">Thanks — you already reviewed this order.</p>
+          ) : order.status === "delivered" && myReview ? (
+            <section id="review" className="rounded-2xl bg-white p-6 ring-1 ring-line" aria-labelledby="my-review-heading">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 id="my-review-heading" className="font-heading text-lg font-semibold">Your review</h2>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="flex gap-0.5 text-marigold-dark" aria-label={`${myReview.rating} out of 5 stars`}>
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star key={i} className={cn("h-5 w-5", i < myReview.rating && "fill-current")} aria-hidden />
+                      ))}
+                    </span>
+                    <span className="text-sm text-ink-soft">
+                      {myReview.rating}/5 · {formatDate(reviewEdited ? myReview.updatedAt : myReview.createdAt)}{reviewEdited ? " (edited)" : ""}
+                    </span>
+                  </div>
+                </div>
+                <button type="button" onClick={() => setEditingReview(true)} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-pine ring-1 ring-line hover:bg-paper">
+                  <Pencil className="h-4 w-4" aria-hidden /> Edit review
+                </button>
+              </div>
+              <p className="mt-3 text-[15px] whitespace-pre-line">{myReview.comment ?? "No comment."}</p>
+              {editingReview ? <EditReviewModal key={myReview._id} review={myReview} onClose={() => setEditingReview(false)} /> : null}
+            </section>
           ) : null}
         </div>
 

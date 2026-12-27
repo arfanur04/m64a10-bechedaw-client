@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Star, Trash2 } from "lucide-react";
+import { Pencil, Star, Trash2 } from "lucide-react";
 import { toast } from "@heroui/react";
 import { useMe } from "@/features/users/hooks";
 import { useMyReviews } from "@/features/reviews/hooks";
 import { deleteReview } from "@/features/reviews/api";
+import type { Review } from "@/features/shared/types";
 import { EmptyState, ErrorState, PageTitle, SkeletonTable } from "@/components/ui/states";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { TableToolbar } from "@/components/dashboard/table-toolbar";
+import { EditReviewModal } from "@/components/dashboard/edit-review-modal";
 import { apiErrorMessage } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
 
@@ -20,6 +22,7 @@ export default function BuyerReviewsPage() {
   const [search, setSearch] = useState("");
   const [ratingFilter, setRatingFilter] = useState("");
   const [toDelete, setToDelete] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Review | null>(null);
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteReview(id),
@@ -89,10 +92,15 @@ export default function BuyerReviewsPage() {
                   </td>
                   <td className="max-w-[260px] px-4 py-3"><span className="block truncate">{r.comment ?? "—"}</span></td>
                   <td className="px-4 py-3 whitespace-nowrap">{formatDate(r.createdAt)}</td>
-                  <td className="px-4 py-3">
-                    <button type="button" onClick={() => setToDelete(r._id)} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-rosewood ring-1 ring-rosewood/30 hover:bg-rosewood/5">
-                      <Trash2 className="h-4 w-4" aria-hidden /> Delete
-                    </button>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <span className="flex gap-2">
+                      <button type="button" onClick={() => setEditing(r)} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-pine ring-1 ring-line hover:bg-paper">
+                        <Pencil className="h-4 w-4" aria-hidden /> Edit
+                      </button>
+                      <button type="button" onClick={() => setToDelete(r._id)} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-rosewood ring-1 ring-rosewood/30 hover:bg-rosewood/5">
+                        <Trash2 className="h-4 w-4" aria-hidden /> Delete
+                      </button>
+                    </span>
                   </td>
                 </tr>
               ))}
@@ -100,6 +108,7 @@ export default function BuyerReviewsPage() {
           </table>
         </div>
       )}
+      {editing ? <EditReviewModal key={editing._id} review={editing} onClose={() => setEditing(null)} /> : null}
       <ConfirmDialog
         isOpen={Boolean(toDelete)}
         title="Delete this review?"
