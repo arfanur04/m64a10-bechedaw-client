@@ -22,12 +22,15 @@ export function resolveNotificationLink(link: string | undefined, role: string |
   if (!link) return role === "admin" ? "/dashboard/admin" : role === "seller" ? "/dashboard/seller" : "/dashboard/user";
   const orderMatch = link.match(/^\/orders\/([^/]+)$/);
   if (orderMatch) {
-    if (role === "admin") return "/dashboard/admin/orders";
-    if (role === "seller") return "/dashboard/seller/sales";
+    if (role === "admin") return `/dashboard/admin/orders?orderId=${orderMatch[1]}`;
+    if (role === "seller") return `/dashboard/seller/sales/${orderMatch[1]}`;
     return `/dashboard/user/orders/${orderMatch[1]}`;
   }
-  if (link === "/orders") return role === "seller" ? "/dashboard/seller/sales" : "/dashboard/user/orders";
-  if (link.startsWith("/sellers/")) return "/listings";
+  if (link === "/orders")
+    return role === "admin" ? "/dashboard/admin/orders" : role === "seller" ? "/dashboard/seller/sales" : "/dashboard/user/orders";
+  // Legacy review links (/sellers/:sellerId) carry no order context; land
+  // the seller on their dashboard instead of the generic marketplace.
+  if (link.startsWith("/sellers/")) return role === "seller" ? "/dashboard/seller" : "/listings";
   if (link.startsWith("/profile"))
     return role === "admin" ? "/dashboard/admin/profile" : role === "seller" ? "/dashboard/seller/profile" : "/dashboard/user/profile";
   return link;

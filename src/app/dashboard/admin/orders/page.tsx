@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { toast } from "@heroui/react";
@@ -33,15 +34,17 @@ function shippingText(order: Pick<Order, "shippingAddress">): string {
   return "—";
 }
 
-export default function AdminOrdersPage() {
+function AdminOrdersContent() {
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState("");
+  // Notification deep-link: ?orderId= filters to that order and expands it.
+  const orderIdParam = useSearchParams().get("orderId") ?? "";
+  const [search, setSearch] = useState(orderIdParam);
   const [status, setStatus] = useState("");
   const [paymentStatus, setPaymentStatus] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [page, setPage] = useState(1);
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(orderIdParam || null);
   const [refundTarget, setRefundTarget] = useState<string | null>(null);
 
   const { data, isLoading, isError, refetch } = useAdminOrders({
@@ -208,5 +211,13 @@ export default function AdminOrdersPage() {
         onConfirm={() => { if (refundTarget) refundMutation.mutate(refundTarget); setRefundTarget(null); }}
       />
     </div>
+  );
+}
+
+export default function AdminOrdersPage() {
+  return (
+    <Suspense>
+      <AdminOrdersContent />
+    </Suspense>
   );
 }
