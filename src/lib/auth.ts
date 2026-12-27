@@ -10,6 +10,7 @@ declare global {
   // in production too: one client (one small pool) per warm instance.
   var _bechedawMongoClient: MongoClient | undefined;
   var _bechedawMongoClientPromise: Promise<MongoClient> | undefined;
+  var _bechedawAuthPromise: Promise<Auth> | undefined;
 }
 
 /**
@@ -82,9 +83,13 @@ function getMongoClient(): MongoClient {
   return client;
 }
 
-// Kick off the first connection at module load; auth entry points await
-// ensureConnected() before any database operation.
-getMongoClient();
+/**
+ * No database work at module load: constructing the adapter (inside
+ * betterAuth()) synchronously captures db.collection() handles and fires
+ * index creation, so it must only happen after a successful connect —
+ * see getAuth() below. Entry points await getAuth(), never this module's
+ * mere import.
+ */
 
 /**
  * Await a successful connection before any auth DB operation. Retries once
@@ -121,7 +126,8 @@ const client = {
 
 const hasGoogle = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
-export const auth = betterAuth({
+function buildAuth() {
+  return betterAuth({
   appName: "Bechedaw.com",
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
@@ -182,7 +188,31 @@ export const auth = betterAuth({
       }
     }),
   },
-});
+  });
+}
 
-export type Auth = typeof auth;
+export type Auth = ReturnType<typeof buildAuth>;
 export type SessionUser = Auth["$Infer"]["Session"]["user"];
+
+/**
+ * Lazily construct the auth instance: connect to MongoDB first (with the
+ * one-retry logic in ensureConnected), only then call betterAuth() — whose
+ * adapter creation synchronously captures collection handles and fires
+ * index creation. Constructing it at import time bound those to a possibly
+ * dead client (MongoTopologyClosedError, not retried by the adapter).
+ * The in-flight promise is cached; on failure it is cleared so the next
+ * call retries from scratch.
+ */
+export function getAuth(): Promise<Auth> {
+  if (!globalThis._bechedawAuthPromise) {
+    const promise = (async () => {
+      await ensureConnected();
+      return buildAuth();
+    })();
+    globalThis._bechedawAuthPromise = promise;
+    void promise.catch(() => {
+      if (globalThis._bechedawAuthPromise === promise) globalThis._bechedawAuthPromise = undefined;
+    });
+  }
+  return globalThis._bechedawAuthPromise;
+}

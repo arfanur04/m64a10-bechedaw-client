@@ -1,27 +1,28 @@
-import { auth, ensureConnected } from "@/lib/auth";
+import { getAuth } from "@/lib/auth";
 import { toNextJsHandler } from "better-auth/next-js";
 
-// Two 15s connection attempts (see ensureConnected) must fit comfortably.
+// Two 15s connection attempts (see ensureConnected in lib/auth) must fit.
 export const maxDuration = 60;
 
-const handler = toNextJsHandler(auth.handler);
-
-async function withDbConnection(req: Request, run: (req: Request) => Promise<Response>): Promise<Response> {
+async function handle(req: Request, method: "GET" | "POST"): Promise<Response> {
   try {
-    await ensureConnected();
+    // Lazy: connects to MongoDB first, only then constructs the auth
+    // instance (whose adapter fires index creation at construction).
+    const auth = await getAuth();
+    const handler = toNextJsHandler(auth.handler);
+    return method === "GET" ? handler.GET(req) : handler.POST(req);
   } catch {
     return Response.json(
       { message: "Database temporarily unavailable. Please retry in a moment." },
       { status: 503 },
     );
   }
-  return run(req);
 }
 
 export function GET(req: Request) {
-  return withDbConnection(req, (r) => handler.GET(r));
+  return handle(req, "GET");
 }
 
 export function POST(req: Request) {
-  return withDbConnection(req, (r) => handler.POST(r));
+  return handle(req, "POST");
 }

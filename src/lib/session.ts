@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { auth, ensureConnected, type SessionUser } from "@/lib/auth";
+import { getAuth, type SessionUser } from "@/lib/auth";
 
 /**
  * Server-side session lookup for dashboard layouts. The layouts run this on
@@ -8,8 +8,13 @@ import { auth, ensureConnected, type SessionUser } from "@/lib/auth";
  * the requested page to /login as the post-login return address.
  */
 export async function getServerSessionUser(): Promise<SessionUser | null> {
+  // headers() first, outside the DB try/catch: its dynamic-render bailout
+  // during prerendering must propagate, not be logged as a DB failure.
+  const hdrs = await headers();
   try {
-    await ensureConnected();
+    const auth = await getAuth();
+    const session = await auth.api.getSession({ headers: hdrs });
+    return session?.user ?? null;
   } catch (error) {
     // Database unreachable after retry: treat as "no session" here (layouts
     // send the user to /login, which reports the clear 503) instead of
@@ -17,6 +22,4 @@ export async function getServerSessionUser(): Promise<SessionUser | null> {
     console.error("[auth] MongoDB unavailable in getServerSessionUser", error);
     return null;
   }
-  const session = await auth.api.getSession({ headers: await headers() });
-  return session?.user ?? null;
 }
