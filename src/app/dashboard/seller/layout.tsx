@@ -7,6 +7,9 @@ import { SellerDashboardShell } from "@/components/dashboard/shells";
 import { PriceTag } from "@/components/ui/price-tag";
 import { PendingApplicationCancel } from "@/components/dashboard/cancel-application";
 
+// Room for a cold-start MongoDB server selection (see lib/auth ensureConnected).
+export const maxDuration = 60;
+
 export default async function SellerDashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getServerSessionUser();
   if (!user) return <LoginRedirect />;

@@ -9,6 +9,7 @@ declare global {
   // Cache the MongoClient across dev hot-reloads / serverless invocations,
   // in production too: one client (one small pool) per warm instance.
   var _bechedawMongoClient: MongoClient | undefined;
+  var _bechedawMongoClientPromise: Promise<MongoClient> | undefined;
 }
 
 /**
@@ -39,19 +40,37 @@ function createMongoClient(): MongoClient {
     maxPoolSize: 5,
     minPoolSize: 0,
     maxIdleTimeMS: 5000,
-    serverSelectionTimeoutMS: 5000,
+    // 15s (not the driver default 30s, and not 5s which cold Atlas
+    // primary discovery can exceed): two attempts fit in maxDuration=60.
+    serverSelectionTimeoutMS: 15000,
   });
   // Fluid compute: close idle connections before the instance suspends, so
   // a resumed instance never reuses stale sockets. No-op off Vercel.
   attachDatabasePool(client);
-  // Connect explicitly at creation. A failed connect poisons this client's
-  // topology, so discard it from the cache — the next getMongoClient()
-  // builds a fresh one instead of reusing the closed client.
-  void client.connect().catch((error: unknown) => {
-    if (globalThis._bechedawMongoClient === client) globalThis._bechedawMongoClient = undefined;
-    console.error("[auth] MongoDB connect failed; cached client discarded", error);
-  });
   return client;
+}
+
+function discardCachedClient(client: MongoClient): void {
+  if (globalThis._bechedawMongoClient === client) {
+    globalThis._bechedawMongoClient = undefined;
+    globalThis._bechedawMongoClientPromise = undefined;
+  }
+}
+
+/** Start (or reuse) the explicit connect for `client`, caching its promise. */
+function startConnect(client: MongoClient): Promise<MongoClient> {
+  const promise = client.connect().catch((error: unknown) => {
+    // A failed connect poisons this client's topology; discard it so the
+    // next caller builds a fresh client instead of reusing it.
+    discardCachedClient(client);
+    console.error("[auth] MongoDB connect failed; cached client discarded", error);
+    throw error;
+  });
+  // Mark handled in case nobody awaits before rejection; awaiters of the
+  // returned promise still observe the failure.
+  void promise.catch(() => undefined);
+  globalThis._bechedawMongoClientPromise = promise;
+  return promise;
 }
 
 function getMongoClient(): MongoClient {
@@ -59,11 +78,31 @@ function getMongoClient(): MongoClient {
   if (cached && !clientTopologyDestroyed(cached)) return cached;
   const client = createMongoClient();
   globalThis._bechedawMongoClient = client;
+  startConnect(client);
   return client;
 }
 
-// Start connecting at module load (the explicit connect lives in createMongoClient).
+// Kick off the first connection at module load; auth entry points await
+// ensureConnected() before any database operation.
 getMongoClient();
+
+/**
+ * Await a successful connection before any auth DB operation. Retries once
+ * with a fresh client if connecting fails (a failed attempt can poison the
+ * first client's topology); throws if the second attempt also fails.
+ */
+export async function ensureConnected(): Promise<void> {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const client = getMongoClient();
+    try {
+      await (globalThis._bechedawMongoClientPromise ?? startConnect(client));
+      return;
+    } catch (error) {
+      discardCachedClient(client);
+      if (attempt === 2) throw error;
+    }
+  }
+}
 
 /**
  * Thin facades handed to the adapter: resolve the current cached client on
