@@ -35,7 +35,7 @@ export default function SellerListingsPage() {
     mutationFn: (id: string) => deleteListing(id),
     onSuccess: () => {
       toast.success("Listing deleted");
-      queryClient.invalidateQueries({ queryKey: ["listings", "mine"] });
+      queryClient.invalidateQueries({ queryKey: ["listings"] });
     },
     onError: (e) => toast.danger("Could not delete listing", { description: apiErrorMessage(e) }),
   });

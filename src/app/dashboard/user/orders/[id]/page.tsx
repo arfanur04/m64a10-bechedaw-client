@@ -80,7 +80,7 @@ export default function BuyerOrderDetailsPage({ params }: { params: Promise<{ id
       toast.success("Receipt downloaded");
     } catch (e) {
       toast.danger("Could not download receipt", { description: e instanceof Error ? e.message : undefined });
-      queryClient.invalidateQueries({ queryKey: ["orders", order._id] });
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
     } finally {
       setReceiptBusy(false);
     }

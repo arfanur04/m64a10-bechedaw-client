@@ -116,7 +116,12 @@ function AdminListingsContent() {
   const [viewing, setViewing] = useState<Listing | null>(null);
 
   const { data, isLoading, isError, refetch } = useAdminListings({ search: search || undefined, status: status || undefined, sellerId: sellerId || undefined, sort, page, limit: 12 });
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin", "listings"] });
+  const invalidate = () => {
+    void queryClient.invalidateQueries({ queryKey: ["admin", "listings"] });
+    // Public listing queries (browse/detail/featured) must not keep serving
+    // the pre-decision status from cache either.
+    void queryClient.invalidateQueries({ queryKey: ["listings"] });
+  };
 
   const statusMutation = useMutation({
     mutationFn: (v: { id: string; status: "active" | "rejected" }) => setListingStatus(v.id, v.status),

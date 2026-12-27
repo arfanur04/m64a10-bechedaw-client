@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "@heroui/react";
 import { X } from "lucide-react";
@@ -25,6 +26,7 @@ interface ListingFormProps {
 
 export function ListingForm({ listing }: ListingFormProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { data: categories, isLoading: catsLoading } = useCategories();
   const [files, setFiles] = useState<File[]>([]);
   const filePreviews = useFilePreviewUrls(files);
@@ -59,8 +61,8 @@ export function ListingForm({ listing }: ListingFormProps) {
     formData.set("categoryId", values.categoryId);
     formData.set("condition", values.condition);
     formData.set("location", values.location);
-    // On edit, send the retained current photos so deletions/replacements
-    // made in the photo modal persist (the server merges these with uploads).
+    // On edit, send the retained current photos so × removals persist
+    // (the server merges these with uploads).
     if (isEdit) formData.set("images", JSON.stringify(existingImages));
     files.forEach((f) => formData.append("images", f));
     try {
@@ -71,6 +73,10 @@ export function ListingForm({ listing }: ListingFormProps) {
         await createListing(formData);
         toast.success("Listing sent for approval", { description: "An admin approves it before buyers can see it." });
       }
+      // Invalidate before navigating: with the global 30s staleTime the
+      // listings queries would otherwise serve pre-save cache (router.refresh
+      // only refreshes RSC, not the React Query cache).
+      await queryClient.invalidateQueries({ queryKey: ["listings"] });
       router.push("/dashboard/seller/listings");
       router.refresh();
     } catch (e) {

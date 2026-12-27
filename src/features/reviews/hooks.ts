@@ -24,7 +24,7 @@ export function useTestimonials() {
  */
 export function useMyReviews(userId: string | undefined) {
   const ordersQuery = useQuery({
-    queryKey: ["orders", "buyer", "for-reviews"],
+    queryKey: ["orders", userId ?? "guest", "buyer", "for-reviews"],
     queryFn: () => fetchOrders("buyer", { limit: 100 }),
     enabled: Boolean(userId),
   });
