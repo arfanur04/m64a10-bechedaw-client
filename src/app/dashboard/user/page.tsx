@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useBuyerAnalytics } from "@/features/analytics/hooks";
 import { fetchOrders } from "@/features/orders/api";
@@ -59,7 +60,9 @@ export default function BuyerOverviewPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Total orders" value={String(totalOrders)} />
         <StatCard label="Amount spent" value={formatBDT(a.totalSpent)} />
-        <StatCard label="Wishlist" value={String(a.wishlistCount)} />
+        <Link href="/dashboard/user/wishlist" className="block transition hover:[&_div]:ring-marigold" aria-label="View my wishlist">
+          <StatCard label="Wishlist" value={String(a.wishlistCount)} />
+        </Link>
         <StatCard label="Reviews given" value={String(a.reviewsGiven)} />
       </div>
 

@@ -25,7 +25,7 @@ export default async function SellerDashboardLayout({ children }: { children: Re
   // pending status page here and get no seller features.
   if (sellerStatus !== "approved") {
     return (
-      <SellerDashboardShell userName={user.name} userEmail={user.email} avatarUrl={user.image ?? undefined}>
+      <SellerDashboardShell userName={user.name} userEmail={user.email} avatarUrl={user.image ?? undefined} sellerStatus={sellerStatus}>
         <div className="flex flex-col items-start gap-4 rounded-2xl bg-white p-8 ring-1 ring-line">
           <PriceTag>Pending</PriceTag>
           <h1 className="flex items-center gap-2 text-2xl font-bold">
@@ -52,7 +52,7 @@ export default async function SellerDashboardLayout({ children }: { children: Re
   }
 
   return (
-    <SellerDashboardShell userName={user.name} userEmail={user.email} avatarUrl={user.image ?? undefined}>
+    <SellerDashboardShell userName={user.name} userEmail={user.email} avatarUrl={user.image ?? undefined} sellerStatus={sellerStatus}>
       {children}
     </SellerDashboardShell>
   );

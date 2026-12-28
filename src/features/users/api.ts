@@ -1,5 +1,5 @@
 import { api } from "@/lib/api-client";
-import type { SellerApplication, UserProfile } from "@/features/shared/types";
+import type { SellerApplication, UserProfile, WishlistItem } from "@/features/shared/types";
 
 export interface UpdateProfileBody {
   name?: string;
@@ -31,6 +31,10 @@ export function onboardSeller(body: {
   address?: string;
 }) {
   return api.post<UserProfile>("/users/onboarding", body);
+}
+
+export function fetchMyWishlist() {
+  return api.get<WishlistItem[]>("/users/wishlist");
 }
 
 export function addToWishlist(listingId: string) {

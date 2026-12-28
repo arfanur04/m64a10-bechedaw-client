@@ -66,6 +66,7 @@ export function Navbar() {
 	const [query, setQuery] = useState("");
 	const user = session?.user;
 	const role = me?.role ?? (user as { role?: string } | undefined)?.role;
+	const sellerStatus = me?.sellerStatus ?? (user as { sellerStatus?: string } | undefined)?.sellerStatus;
 	const dashboardPath = dashboardPathForRole(role);
 	// Arriving at login from another page returns there after login; from
 	// home or an auth page there is nothing to return to.
@@ -232,6 +233,13 @@ export function Navbar() {
 												<MenuLink
 													href="/dashboard/seller/listings"
 													label="My listings"
+													onClick={() => setMenuOpen(false)}
+												/>
+											) : null}
+											{role === "user" || role === "seller" ? (
+												<MenuLink
+													href={role === "seller" && sellerStatus === "approved" ? "/dashboard/seller/wishlist" : "/dashboard/user/wishlist"}
+													label="My wishlist"
 													onClick={() => setMenuOpen(false)}
 												/>
 											) : null}

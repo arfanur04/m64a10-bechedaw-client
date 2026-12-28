@@ -24,6 +24,19 @@ export interface Category {
   updatedAt: string;
 }
 
+/** Safe listing fields returned by GET /users/wishlist (no seller/description). */
+export interface WishlistItem {
+  id: string;
+  title: string;
+  price: number;
+  condition: string;
+  location: string;
+  image: string | null;
+  category: string;
+  status: string;
+  available: boolean;
+}
+
 export interface SellerSummary {
   _id: string;
   name: string;

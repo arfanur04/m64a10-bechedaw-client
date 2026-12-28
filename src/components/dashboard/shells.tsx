@@ -4,6 +4,7 @@ import {
   BadgeDollarSign,
   ClipboardList,
   FolderTree,
+  Heart,
   LayoutGrid,
   ListPlus,
   MessageSquare,
@@ -22,6 +23,7 @@ interface ShellProps {
   userName: string;
   userEmail?: string;
   avatarUrl?: string;
+  sellerStatus?: string;
   children: React.ReactNode;
 }
 
@@ -35,6 +37,7 @@ export function UserDashboardShell(props: ShellProps) {
       accountLabel="Buyer account"
       navItems={[
         { href: "/dashboard/user", label: "Overview", icon: <LayoutGrid className={iconClass} aria-hidden /> },
+        { href: "/dashboard/user/wishlist", label: "My wishlist", icon: <Heart className={iconClass} aria-hidden /> },
         { href: "/dashboard/user/orders", label: "My orders", icon: <ClipboardList className={iconClass} aria-hidden /> },
         { href: "/dashboard/user/reviews", label: "My reviews", icon: <Star className={iconClass} aria-hidden /> },
         { href: "/dashboard/user/become-seller", label: "Become a seller", icon: <Store className={iconClass} aria-hidden /> },
@@ -52,6 +55,11 @@ export function SellerDashboardShell(props: ShellProps) {
       accountLabel="Seller account"
       navItems={[
         { href: "/dashboard/seller", label: "Overview", icon: <LayoutGrid className={iconClass} aria-hidden /> },
+        // Pending sellers don't get the seller sidebar wishlist (they use
+        // the buyer wishlist page instead — see user layout exception).
+        ...(props.sellerStatus === "approved"
+          ? [{ href: "/dashboard/seller/wishlist", label: "My wishlist", icon: <Heart className={iconClass} aria-hidden /> }]
+          : []),
         { href: "/dashboard/seller/listings", label: "My listings", icon: <Package className={iconClass} aria-hidden /> },
         { href: "/dashboard/seller/listings/create", label: "Create listing", icon: <ListPlus className={iconClass} aria-hidden /> },
         { href: "/dashboard/seller/sales", label: "My sales", icon: <BadgeDollarSign className={iconClass} aria-hidden /> },
