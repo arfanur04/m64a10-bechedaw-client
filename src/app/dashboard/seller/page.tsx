@@ -49,7 +49,7 @@ export default function SellerOverviewPage() {
   return (
     <div>
       <PageTitle title="Overview" subtitle="Seller account" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard label="Active listings" value={String(byStatus("active"))} href="/dashboard/seller/listings?status=active" />
         <StatCard label="Pending" value={String(byStatus("pending"))} href="/dashboard/seller/listings?status=pending" />
         <StatCard label="Sold" value={String(byStatus("sold"))} href="/dashboard/seller/listings?status=sold" />
