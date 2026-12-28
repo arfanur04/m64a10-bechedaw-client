@@ -18,11 +18,11 @@ export function Logo({ dark = false, className }: { dark?: boolean; className?: 
   };
 
   return (
-    <Link href="/" onClick={onClick} className={cn("inline-flex items-center gap-2", className)} aria-label="Bechedaw.com home">
-      <span className="price-tag-shape inline-flex h-9 items-center bg-marigold pr-3 pl-2.5 text-ink">
+    <Link href="/" onClick={onClick} className={cn("inline-flex items-center gap-1.5 sm:gap-2", className)} aria-label="Bechedaw.com home">
+      <span className="price-tag-shape inline-flex h-9 items-center bg-marigold px-2 text-ink sm:pr-3 sm:pl-2.5">
         <Tag className="h-4.5 w-4.5" aria-hidden />
       </span>
-      <span className={cn("font-heading text-xl font-bold tracking-tight", dark ? "text-white" : "text-ink")}>
+      <span className={cn("font-heading text-base font-bold tracking-tight sm:text-xl", dark ? "text-white" : "text-ink")}>
         Bechedaw<span className="text-marigold-dark">.com</span>
       </span>
     </Link>

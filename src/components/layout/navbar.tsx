@@ -116,7 +116,7 @@ export function Navbar() {
 
 	return (
 		<header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
-			<div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
+			<div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-4 sm:px-6">
 				<Logo />
 				<nav
 					className="ml-4 hidden items-center gap-5 lg:flex"
@@ -157,7 +157,7 @@ export function Navbar() {
 						/>
 					</label>
 				</form>
-				<div className="ml-auto flex items-center gap-2 md:ml-0">
+				<div className="ml-auto flex items-center gap-1.5 sm:gap-2 md:ml-0">
 					{!user ? (
 						<>
 							<Link
@@ -178,7 +178,9 @@ export function Navbar() {
 							{roleBadge ? (
 								<span
 									className={cn(
-										"inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1",
+										// Hidden below sm: the role is in the avatar menu, and the
+										// badge crowds the logged-in header on phones.
+										"hidden items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 sm:inline-flex",
 										roleBadge.className,
 									)}
 								>
@@ -213,9 +215,9 @@ export function Navbar() {
 									<>
 										<div
 											role="menu"
-											className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl bg-white py-2 shadow-xl ring-1 ring-line"
+											className="absolute right-0 z-50 mt-2 w-56 max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl bg-white py-2 shadow-xl ring-1 ring-line"
 										>
-											<p className="px-4 pt-2 pb-1 text-sm font-semibold">
+											<p className="truncate px-4 pt-2 pb-1 text-sm font-semibold">
 												{displayName}
 											</p>
 											<p className="px-4 pb-2 text-xs text-ink-soft capitalize">
