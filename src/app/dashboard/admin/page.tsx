@@ -48,10 +48,10 @@ export default function AdminOverviewPage() {
     <div>
       <PageTitle title="Overview" subtitle="Admin account" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <StatCard label="Users" value={a.totalUsers.toLocaleString()} />
-        <StatCard label="Sellers" value={String(sellers)} />
-        <StatCard label="Listings" value={String(sum(a.listingsByStatus))} />
-        <StatCard label="Orders" value={String(sum(a.ordersByStatus))} />
+        <StatCard label="Users" value={a.totalUsers.toLocaleString()} href="/dashboard/admin/users" />
+        <StatCard label="Sellers" value={String(sellers)} href="/dashboard/admin/users?role=seller" />
+        <StatCard label="Listings" value={String(sum(a.listingsByStatus))} href="/dashboard/admin/listings" />
+        <StatCard label="Orders" value={String(sum(a.ordersByStatus))} href="/dashboard/admin/orders" />
         <StatCard label="Revenue" value={formatBDT(a.totalRevenue)} />
         <StatCard label="Applications" value={String(pendingApps)} hint="pending review" />
       </div>

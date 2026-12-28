@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, Suspense, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@heroui/react";
 import { useAdminUserDetail, useAdminUsers } from "@/features/admin/hooks";
@@ -20,11 +21,27 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { apiErrorMessage } from "@/lib/errors";
 import { formatBDT, formatDate, shortOrderId } from "@/lib/format";
 
-export default function AdminUsersPage() {
+function AdminUsersContent() {
+	const router = useRouter();
+	const pathname = usePathname();
+	const searchParams = useSearchParams();
 	const queryClient = useQueryClient();
 	const [search, setSearch] = useState("");
-	const [role, setRole] = useState("");
+	// Role filter lives in the URL (?role=) so overview-card links, reloads
+	// and Back keep it; invalid values are ignored (unfiltered).
+	const rawRole = searchParams.get("role") ?? "";
+	const role = (["user", "seller", "admin"] as string[]).includes(rawRole) ? rawRole : "";
+
 	const [page, setPage] = useState(1);
+
+	const updateRole = (v: string) => {
+		setPage(1);
+		const params = new URLSearchParams(searchParams.toString());
+		if (v) params.set("role", v);
+		else params.delete("role");
+		const qs = params.toString();
+		router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+	};
 	const [banTarget, setBanTarget] = useState<{
 		id: string;
 		name: string;
@@ -88,10 +105,7 @@ export default function AdminUsersPage() {
 					{ value: "seller", label: "Seller" },
 					{ value: "admin", label: "Admin" },
 				]}
-				onFilter={(v) => {
-					setRole(v);
-					setPage(1);
-				}}
+				onFilter={updateRole}
 			/>
 			{isLoading ? (
 				<SkeletonTable rows={6} />
@@ -331,5 +345,13 @@ export default function AdminUsersPage() {
 				}}
 			/>
 		</div>
+	);
+}
+
+export default function AdminUsersPage() {
+	return (
+		<Suspense>
+			<AdminUsersContent />
+		</Suspense>
 	);
 }

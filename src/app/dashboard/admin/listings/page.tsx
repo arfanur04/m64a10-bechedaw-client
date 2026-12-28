@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Star, Trash2 } from "lucide-react";
 import { Modal, toast } from "@heroui/react";
@@ -104,14 +104,28 @@ function ListingDetailModal({ listing, onClose }: { listing: Listing; onClose: (
 }
 
 function AdminListingsContent() {
+  const router = useRouter();
+  const pathname = usePathname();
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const sellerId = searchParams.get("sellerId") ?? "";
   const sellerName = searchParams.get("sellerName") ?? "";
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
+  // Status filter lives in the URL (?status=), preserving ?sellerId=; invalid
+  // values are ignored (unfiltered).
+  const rawStatus = searchParams.get("status") ?? "";
+  const status = (["active", "pending", "rejected", "sold"] as string[]).includes(rawStatus) ? rawStatus : "";
+
+  const updateStatus = (v: string) => {
+    setPage(1);
+    const params = new URLSearchParams(searchParams.toString());
+    if (v) params.set("status", v);
+    else params.delete("status");
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
   const [toRemove, setToRemove] = useState<{ id: string; title: string } | null>(null);
   const [viewing, setViewing] = useState<Listing | null>(null);
 
@@ -162,7 +176,7 @@ function AdminListingsContent() {
           { value: "rejected", label: "Rejected" },
           { value: "sold", label: "Sold" },
         ]}
-        onFilter={(v) => { setStatus(v); setPage(1); }}
+        onFilter={updateStatus}
       >
         <label className="block">
           <span className="sr-only">Sort listings</span>
