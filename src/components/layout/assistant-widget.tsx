@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { Bot, Send, X } from "lucide-react";
 import { toast } from "@heroui/react";
-import { chatWithAssistant } from "@/features/assistant/api";
+import { chatWithAssistant, fetchSuggestions } from "@/features/assistant/api";
 import type { SafeListing } from "@/features/shared/types";
 import { conditionLabel, formatBDT } from "@/lib/format";
 import { PriceTag } from "@/components/ui/price-tag";
@@ -17,15 +17,28 @@ interface ChatMessage {
   listings?: SafeListing[];
 }
 
-const SUGGESTIONS = ["Used iPhone under 30,000 in Dhaka?", "Show me like-new furniture", "How does payment work?"];
-
 export function AssistantWidget() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  // Suggestions are generated server-side from live listings so they always
+  // match something; the payment question is the instant-render fallback.
+  const [suggestions, setSuggestions] = useState<string[]>(["How does payment work?"]);
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: "assistant", text: "Hi! I'm the Bechedaw Assistant. Ask me about items, prices or payments — for example, “Used iPhone under 30,000 in Dhaka?”" },
+    { role: "assistant", text: "Hi! I'm the Bechedaw Assistant. Ask me about items, prices or payments — or tap a suggestion below." },
   ]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchSuggestions()
+      .then((d) => {
+        if (!cancelled && d.suggestions.length) setSuggestions(d.suggestions);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const reduceMotion = useReducedMotion();
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -124,7 +137,7 @@ export function AssistantWidget() {
           </div>
 
           <div className="flex flex-wrap gap-1.5 px-3 pt-2">
-            {SUGGESTIONS.map((s) => (
+            {suggestions.map((s) => (
               <button key={s} type="button" onClick={() => void send(s)} className="rounded-full bg-white px-2.5 py-1 text-xs font-medium ring-1 ring-line hover:ring-marigold">
                 {s}
               </button>
