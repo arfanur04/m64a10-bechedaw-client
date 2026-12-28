@@ -42,18 +42,21 @@ export default function SellerOverviewPage() {
 
   const a = analytics.data!;
   const byStatus = (s: string) => a.listingsByStatus.find((r) => r.status === s)?.count ?? 0;
+  const totalOrdersReceived = a.ordersByStatus.reduce((sum, r) => sum + r.count, 0);
+  const deliveredOrders = a.ordersByStatus.find((r) => r.status === "delivered")?.count ?? 0;
   const monthlyRevenue = fillMonths(a.monthlyRevenue, (month) => ({ month, revenue: 0, count: 0 })).map((r) => ({ month: r.month, revenue: r.revenue ?? 0, count: r.count ?? 0 }));
 
   return (
     <div>
       <PageTitle title="Overview" subtitle="Seller account" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <StatCard label="Active listings" value={String(byStatus("active"))} />
-        <StatCard label="Pending" value={String(byStatus("pending"))} />
-        <StatCard label="Sold" value={String(byStatus("sold"))} />
-        <StatCard label="Orders" value={String(a.totalSales)} hint={`${a.totalViews} total views`} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+        <StatCard label="Active listings" value={String(byStatus("active"))} href="/dashboard/seller/listings?status=active" />
+        <StatCard label="Pending" value={String(byStatus("pending"))} href="/dashboard/seller/listings?status=pending" />
+        <StatCard label="Sold" value={String(byStatus("sold"))} href="/dashboard/seller/listings?status=sold" />
+        <StatCard label="Orders" value={String(totalOrdersReceived)} hint={`${a.totalViews} total views`} href="/dashboard/seller/sales" />
+        <StatCard label="Delivered" value={String(deliveredOrders)} href="/dashboard/seller/sales?status=delivered" />
         <StatCard label="Revenue" value={formatBDT(a.totalRevenue)} />
-        <StatCard label="To ship" value={String(toShip.data?.meta.total ?? 0)} hint={`★ ${a.averageRating.toFixed(1)} average rating`} />
+        <StatCard label="To ship" value={String(toShip.data?.meta.total ?? 0)} hint={`★ ${a.averageRating.toFixed(1)} average rating`} href="/dashboard/seller/sales?status=confirmed" />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">

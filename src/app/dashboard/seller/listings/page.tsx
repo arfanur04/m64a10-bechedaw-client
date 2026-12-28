@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "@heroui/react";
@@ -18,17 +18,33 @@ import { formatBDT, formatDate } from "@/lib/format";
 
 const PAGE_SIZE = 12;
 
-export default function SellerListingsPage() {
+const STATUS_VALUES = ["active", "pending", "rejected", "sold"] as const;
+
+function SellerListingsContent() {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
+  // Status filter lives in the URL (?status=) so overview-card links,
+  // reloads and Back keep it; invalid values are ignored (unfiltered).
+  const rawStatus = searchParams.get("status") ?? "";
+  const status = (STATUS_VALUES as readonly string[]).includes(rawStatus) ? rawStatus : "";
   const [page, setPage] = useState(1);
   const [toDelete, setToDelete] = useState<string | null>(null);
 
+  const updateStatus = (v: string) => {
+    setPage(1);
+    const params = new URLSearchParams(searchParams.toString());
+    if (v) params.set("status", v);
+    else params.delete("status");
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["listings", "mine", "all"],
-    queryFn: () => fetchMyListings({ page: 1, limit: 100 }),
+    queryKey: ["listings", "mine", page, status, search],
+    queryFn: () => fetchMyListings({ page, limit: PAGE_SIZE, status: status || undefined, search: search || undefined }),
   });
 
   const deleteMutation = useMutation({
@@ -40,14 +56,8 @@ export default function SellerListingsPage() {
     onError: (e) => toast.danger("Could not delete listing", { description: apiErrorMessage(e) }),
   });
 
-  const all = data?.data ?? [];
-  const filtered = all.filter((l) => {
-    if (status && l.status !== status) return false;
-    if (search.trim() && !l.title.toLowerCase().includes(search.trim().toLowerCase())) return false;
-    return true;
-  });
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const rows = useMemo(() => filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), [filtered, page]);
+  const rows = data?.data ?? [];
+  const totalPages = data?.meta.totalPages ?? 1;
 
   return (
     <div>
@@ -70,7 +80,7 @@ export default function SellerListingsPage() {
           { value: "rejected", label: "Rejected" },
           { value: "sold", label: "Sold" },
         ]}
-        onFilter={(v) => { setStatus(v); setPage(1); }}
+        onFilter={updateStatus}
       />
       {isLoading ? (
         <SkeletonTable rows={6} />
@@ -132,5 +142,13 @@ export default function SellerListingsPage() {
         onConfirm={() => { if (toDelete) deleteMutation.mutate(toDelete); setToDelete(null); }}
       />
     </div>
+  );
+}
+
+export default function SellerListingsPage() {
+  return (
+    <Suspense>
+      <SellerListingsContent />
+    </Suspense>
   );
 }

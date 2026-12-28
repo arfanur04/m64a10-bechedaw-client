@@ -40,7 +40,7 @@ export function fetchListing(id: string) {
   return api.get<Listing>(`/listings/${id}`, undefined, false);
 }
 
-export function fetchMyListings(params: { page?: number; limit?: number } = {}) {
+export function fetchMyListings(params: { page?: number; limit?: number; status?: string; search?: string } = {}) {
   return api.getPage<Listing>("/listings/mine", params);
 }
 

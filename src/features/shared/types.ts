@@ -274,6 +274,7 @@ export interface SellerAnalytics {
   totalViews: number;
   totalRevenue: number;
   totalSales: number;
+  ordersByStatus: Array<{ status: string; count: number }>;
   monthlyRevenue: MonthlyPoint[];
   topListings: Array<{ _id: string; title: string; price: number; views: number; status: string }>;
   averageRating: number;

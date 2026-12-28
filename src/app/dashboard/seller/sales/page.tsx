@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useOrders } from "@/features/orders/hooks";
 import { OrdersTable } from "@/components/dashboard/orders-table";
 import { OrderActions } from "@/components/dashboard/order-actions";
@@ -19,10 +20,25 @@ const STATUS_OPTIONS = [
   { value: "refunded", label: "Refunded" },
 ];
 
-export default function SellerSalesPage() {
+function SellerSalesContent() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState("");
+  // Status filter lives in the URL (?status=) so overview-card links,
+  // reloads and Back keep it; invalid values are ignored (unfiltered).
+  const rawStatus = searchParams.get("status") ?? "";
+  const status = STATUS_OPTIONS.some((o) => o.value === rawStatus) ? rawStatus : "";
   const [search, setSearch] = useState("");
+
+  const updateStatus = (v: string) => {
+    setPage(1);
+    const params = new URLSearchParams(searchParams.toString());
+    if (v) params.set("status", v);
+    else params.delete("status");
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
   const { data, isLoading, isError, refetch } = useOrders("seller", page, 12, status || undefined);
 
   const orders = useMemo(() => {
@@ -35,7 +51,7 @@ export default function SellerSalesPage() {
   return (
     <div>
       <PageTitle title="My sales" subtitle="Seller account" />
-      <TableToolbar search={search} onSearch={setSearch} filterLabel="Filter by status" filterValue={status} filterOptions={STATUS_OPTIONS} onFilter={(v) => { setStatus(v); setPage(1); }} />
+      <TableToolbar search={search} onSearch={(v) => { setSearch(v); setPage(1); }} filterLabel="Filter by status" filterValue={status} filterOptions={STATUS_OPTIONS} onFilter={updateStatus} />
       {isLoading ? (
         <SkeletonTable rows={6} />
       ) : isError ? (
@@ -49,5 +65,13 @@ export default function SellerSalesPage() {
         </>
       )}
     </div>
+  );
+}
+
+export default function SellerSalesPage() {
+  return (
+    <Suspense>
+      <SellerSalesContent />
+    </Suspense>
   );
 }
