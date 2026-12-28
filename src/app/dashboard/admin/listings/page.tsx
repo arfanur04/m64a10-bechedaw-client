@@ -196,7 +196,7 @@ function AdminListingsContent() {
         <EmptyState title="No listings found" description={sellerId ? "This seller has no listings matching the current filters." : "Listings matching this filter will appear here."} />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
+          <div className="relative overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
             <table className="w-full min-w-[900px] text-left text-[15px]">
               <thead>
                 <tr className="border-b border-line text-sm text-ink-soft">

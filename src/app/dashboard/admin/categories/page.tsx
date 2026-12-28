@@ -167,7 +167,7 @@ export default function AdminCategoriesPage() {
       ) : !rows.length ? (
         <EmptyState title="No categories found" description="Add your first category above." />
       ) : (
-        <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
+        <div className="relative overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
           <table className="w-full min-w-[720px] text-left text-[15px]">
             <thead>
               <tr className="border-b border-line text-sm text-ink-soft">

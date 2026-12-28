@@ -89,7 +89,7 @@ export default function SellerOverviewPage() {
 
         <ChartCard title="Top listings by views">
           {a.topListings.length ? (
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="w-full min-w-[420px] text-left text-[15px]">
                 <thead>
                   <tr className="border-b border-line text-sm text-ink-soft">

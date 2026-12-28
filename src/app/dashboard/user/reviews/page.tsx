@@ -66,7 +66,7 @@ export default function BuyerReviewsPage() {
       ) : !rows.length ? (
         <EmptyState title="No reviews yet" description="After an order is delivered you can leave a review from the order page." />
       ) : (
-        <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
+        <div className="relative overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
           <table className="w-full min-w-[720px] text-left text-[15px]">
             <thead>
               <tr className="border-b border-line text-sm text-ink-soft">

@@ -86,7 +86,7 @@ export default function AdminOverviewPage() {
           <h2 id="top-categories-admin" className="font-heading text-lg font-semibold">Top categories</h2>
           <p className="text-sm text-ink-soft">Seller approval rate: <span className="font-bold text-pine">{approvalRate}%</span></p>
         </div>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-[15px]">
             <thead>
               <tr className="border-b border-line text-sm text-ink-soft">

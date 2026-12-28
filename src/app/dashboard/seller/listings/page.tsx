@@ -90,7 +90,7 @@ function SellerListingsContent() {
         <EmptyState title="No listings found" description="Create a listing and an admin will review it before it goes live." actionLabel="Create listing" onAction={() => router.push("/dashboard/seller/listings/create")} />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
+          <div className="relative overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
             <table className="w-full min-w-[720px] text-left text-[15px]">
               <thead>
                 <tr className="border-b border-line text-sm text-ink-soft">

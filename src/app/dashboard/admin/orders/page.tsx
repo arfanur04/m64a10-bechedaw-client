@@ -132,7 +132,7 @@ function AdminOrdersContent() {
         <EmptyState title="No orders found" description="Orders matching this filter will appear here." />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
+          <div className="relative overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
             <table className="w-full min-w-[860px] text-left text-[15px]">
               <thead>
                 <tr className="border-b border-line text-sm text-ink-soft">
