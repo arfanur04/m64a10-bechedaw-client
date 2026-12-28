@@ -47,7 +47,7 @@ export default function AdminOverviewPage() {
   return (
     <div>
       <PageTitle title="Overview" subtitle="Admin account" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard label="Users" value={a.totalUsers.toLocaleString()} href="/dashboard/admin/users" />
         <StatCard label="Sellers" value={String(sellers)} href="/dashboard/admin/users?role=seller" />
         <StatCard label="Listings" value={String(sum(a.listingsByStatus))} href="/dashboard/admin/listings" />
