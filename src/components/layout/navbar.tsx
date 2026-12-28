@@ -218,10 +218,10 @@ export function Navbar() {
 											className="absolute right-0 z-50 mt-2 w-56 max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl bg-white py-2 shadow-xl ring-1 ring-line"
 										>
 											<p className="truncate px-4 pt-2 pb-1 text-sm font-semibold">
-												{displayName}
+												{roleBadge?.label ? `${displayName} (${roleBadge.label})` : displayName}
 											</p>
-											<p className="px-4 pb-2 text-xs text-ink-soft capitalize">
-												{role?.replace("-", " ") ?? "user"}
+											<p className="truncate px-4 pb-2 text-xs text-ink-soft">
+												{me?.email ?? user?.email ?? ""}
 											</p>
 											<MenuLink
 												href={dashboardPath}

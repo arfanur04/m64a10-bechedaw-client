@@ -47,6 +47,7 @@ export function DashboardShell({ navItems, accountLabel, userName, userEmail, av
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [menuOpen]);
 
+  const roleLabel = role === "admin" ? "Admin" : role === "seller" ? "Seller" : role === "user" ? "Buyer" : undefined;
   const dashboardPath = role === "admin" ? "/dashboard/admin" : role === "seller" ? "/dashboard/seller" : "/dashboard/user";
   const ordersPath =
     role === "admin" ? "/dashboard/admin/orders" : role === "seller" ? "/dashboard/seller/purchases" : "/dashboard/user/orders";
@@ -145,9 +146,9 @@ export function DashboardShell({ navItems, accountLabel, userName, userEmail, av
                 <span className="block text-xs text-ink-soft">{accountLabel}</span>
               </span>
               {menuOpen ? (
-                <div role="menu" className="absolute top-full right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl bg-white py-2 shadow-xl ring-1 ring-line">
-                  <p className="px-4 pt-2 pb-1 text-sm font-semibold">{userName}</p>
-                  <p className="px-4 pb-2 text-xs text-ink-soft">{userEmail ?? accountLabel}</p>
+                <div role="menu" className="absolute top-full right-0 z-50 mt-2 w-56 max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl bg-white py-2 shadow-xl ring-1 ring-line">
+                  <p className="truncate px-4 pt-2 pb-1 text-sm font-semibold">{roleLabel ? `${userName} (${roleLabel})` : userName}</p>
+                  <p className="truncate px-4 pb-2 text-xs text-ink-soft">{userEmail ?? accountLabel}</p>
                   {menuItems.map((item) => (
                     <Link key={`${item.href}-${item.label}`} href={item.href} role="menuitem" onClick={() => setMenuOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-paper">
                       {item.label}
