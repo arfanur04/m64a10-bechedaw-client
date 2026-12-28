@@ -166,6 +166,8 @@ function buildAuth() {
         input: false,
       },
       isBanned: { type: "boolean", required: false, defaultValue: false, input: false },
+      // Collected on the register form; same `phone` field the API profile uses.
+      phone: { type: "string", required: false, input: true },
     },
   },
   session: {

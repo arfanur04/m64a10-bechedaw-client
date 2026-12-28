@@ -32,6 +32,28 @@ export function NotificationsBell({ role }: { role?: string }) {
 		document.addEventListener("pointerdown", onPointerDown);
 		return () => document.removeEventListener("pointerdown", onPointerDown);
 	}, [open]);
+	// Position the panel with viewport-fixed coordinates, clamped to the
+	// viewport: anchoring `right-0` to the bell overflows off-screen on
+	// mobile because the account avatar sits to the bell's right.
+	const [panelStyle, setPanelStyle] = useState<{ top: number; left: number; width: number } | null>(null);
+	useEffect(() => {
+		if (!open) return;
+		const update = () => {
+			const rect = bellRef.current?.getBoundingClientRect();
+			if (!rect) return;
+			const width = Math.min(window.innerWidth * 0.92, 360);
+			const left = Math.min(Math.max(8, rect.right - width), Math.max(8, window.innerWidth - width - 8));
+			setPanelStyle({ top: rect.bottom + 8, left, width });
+		};
+		update();
+		window.addEventListener("resize", update);
+		window.addEventListener("scroll", update, true);
+		return () => {
+			window.removeEventListener("resize", update);
+			window.removeEventListener("scroll", update, true);
+		};
+	}, [open]);
+
 	const router = useRouter();
 	const queryClient = useQueryClient();
 	const { data: notifications } = useNotifications();
@@ -86,10 +108,10 @@ export function NotificationsBell({ role }: { role?: string }) {
 					</span>
 				) : null}
 			</button>
-			{open ? (
+			{open && panelStyle ? (
 				<>
-					<div className="absolute right-0 z-50 mt-2 w-[min(92vw,360px)] overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-line">
-						<div className="flex items-center justify-between border-b border-line px-4 py-3">
+					<div style={{ top: panelStyle.top, left: panelStyle.left, width: panelStyle.width }} className="fixed z-50 flex max-h-[80dvh] flex-col overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-line">
+						<div className="flex shrink-0 items-center justify-between border-b border-line px-4 py-3">
 							<p className="font-heading font-semibold">Notifications</p>
 							{count > 0 ? (
 								<button
@@ -101,7 +123,7 @@ export function NotificationsBell({ role }: { role?: string }) {
 								</button>
 							) : null}
 						</div>
-						<div className="max-h-96 overflow-y-auto">
+						<div className="min-h-0 flex-1 overflow-y-auto">
 							{!notifications?.length ? (
 								<p className="px-4 py-8 text-center text-sm text-ink-soft">
 									No notifications yet.
@@ -121,7 +143,7 @@ export function NotificationsBell({ role }: { role?: string }) {
 											)}
 										/>
 										<span>
-											<span className="block text-sm">{n.message}</span>
+											<span className="block text-sm break-words">{n.message}</span>
 											<span className="mt-0.5 block text-xs text-ink-soft">
 												{formatDate(n.createdAt)}
 											</span>
@@ -133,7 +155,7 @@ export function NotificationsBell({ role }: { role?: string }) {
 						<Link
 							href={resolveNotificationLink(undefined, role)}
 							onClick={() => setOpen(false)}
-							className="block border-t border-line px-4 py-2.5 text-center text-sm font-medium text-pine hover:bg-paper"
+							className="block shrink-0 border-t border-line px-4 py-2.5 text-center text-sm font-medium text-pine hover:bg-paper"
 						>
 							Open dashboard
 						</Link>

@@ -14,6 +14,7 @@ export const loginSchema = z.object({
 export const registerSchema = z.object({
   name: z.string().trim().min(1, "Enter your name").max(100),
   email: z.string().email("Enter a valid email"),
+  phone: z.string().trim().min(7, "Enter a valid phone number").max(30),
   password: passwordSchema,
   intent: z.enum(["buy", "sell"]),
 });

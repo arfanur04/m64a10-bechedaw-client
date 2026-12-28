@@ -42,6 +42,7 @@ export default function RegisterPage() {
       name: values.name,
       email: values.email,
       password: values.password,
+      phone: values.phone,
     });
     if (error) {
       toast.danger("Registration failed", { description: error.message ?? "Please try again" });
@@ -134,6 +135,9 @@ export default function RegisterPage() {
           </Field>
           <Field label="Email" htmlFor="register-email" error={errors.email?.message}>
             <input id="register-email" type="email" suppressHydrationWarning autoComplete="email" placeholder="you@example.com" className={inputClass} {...register("email")} />
+          </Field>
+          <Field label="Phone" htmlFor="register-phone" error={errors.phone?.message}>
+            <input id="register-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="01712-000000" className={inputClass} {...register("phone")} />
           </Field>
           <Field label="Password" htmlFor="register-password" error={errors.password?.message} hint="6+ characters, upper and lowercase">
             <PasswordInput id="register-password" autoComplete="new-password" placeholder="Choose a password" {...register("password")} />
