@@ -31,7 +31,7 @@ const ROLE_BADGES: Record<string, { label: string; className: string }> = {
 		label: "Seller",
 		className: "bg-marigold/20 text-marigold-dark ring-marigold/50",
 	},
-	user: { label: "Buyer", className: "bg-pine/10 text-pine ring-pine/30" },
+	user: { label: "User", className: "bg-pine/10 text-pine ring-pine/30" },
 };
 
 export function dashboardPathForRole(role: string | undefined): string {

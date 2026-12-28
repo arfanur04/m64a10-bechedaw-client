@@ -47,7 +47,7 @@ export function DashboardShell({ navItems, accountLabel, userName, userEmail, av
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [menuOpen]);
 
-  const roleLabel = role === "admin" ? "Admin" : role === "seller" ? "Seller" : role === "user" ? "Buyer" : undefined;
+  const roleLabel = role === "admin" ? "Admin" : role === "seller" ? "Seller" : role === "user" ? "User" : undefined;
   const dashboardPath = role === "admin" ? "/dashboard/admin" : role === "seller" ? "/dashboard/seller" : "/dashboard/user";
   const ordersPath =
     role === "admin" ? "/dashboard/admin/orders" : role === "seller" ? "/dashboard/seller/purchases" : "/dashboard/user/orders";

@@ -34,7 +34,7 @@ export function UserDashboardShell(props: ShellProps) {
     <DashboardShell
       {...props}
       role="user"
-      accountLabel="Buyer account"
+      accountLabel="User account"
       navItems={[
         { href: "/dashboard/user", label: "Overview", icon: <LayoutGrid className={iconClass} aria-hidden /> },
         { href: "/dashboard/user/wishlist", label: "My wishlist", icon: <Heart className={iconClass} aria-hidden /> },
