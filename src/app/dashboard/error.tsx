@@ -9,16 +9,17 @@ import { AppButton } from "@/components/ui/button";
  * Error boundary for the dashboard segment. Placed here (the parent of the
  * admin/user/seller layouts) so it also catches errors thrown by those
  * layouts themselves — e.g. getServerSessionUser rethrowing a database
- * outage — which same-segment boundaries would miss. Retry re-renders the
- * segment, which re-runs the layout's session lookup (and its connection
- * retry) instead of bouncing the user to /login.
+ * outage — which same-segment boundaries would miss. The Try again button
+ * uses retry() (not reset()): retry re-fetches and re-renders the segment,
+ * re-running the layout's session lookup and connection attempt, instead
+ * of bouncing the user to /login.
  */
 export default function DashboardError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   useEffect(() => {
     console.error("[dashboard] render failed", error);
@@ -35,7 +36,7 @@ export default function DashboardError({
         session is fine; please try again in a moment.
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-        <AppButton onPress={() => reset()}>
+        <AppButton onPress={() => retry()}>
           <RotateCcw className="mr-1.5 h-4 w-4" aria-hidden /> Try again
         </AppButton>
         <Link
