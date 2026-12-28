@@ -5,6 +5,10 @@ export function createReview(body: { orderId: string; rating: number; comment?: 
   return api.post<Review>("/reviews", body);
 }
 
+export function fetchMyReviews() {
+  return api.get<Review[]>("/reviews/mine");
+}
+
 export function fetchSellerReviews(sellerId: string, params: { page?: number; limit?: number } = {}) {
   return api.getPage<Review>(`/reviews/seller/${sellerId}`, params);
 }
