@@ -32,6 +32,13 @@ function CheckoutForm() {
     }
   }, [session, sessionPending, router, listingId]);
 
+  // Admins cannot buy (the server also enforces 403 on order/checkout creation).
+  useEffect(() => {
+    if (!sessionPending && (session?.user as { role?: string } | undefined)?.role === "admin") {
+      router.replace("/unauthorized");
+    }
+  }, [session, sessionPending, router]);
+
   const {
     register,
     handleSubmit,

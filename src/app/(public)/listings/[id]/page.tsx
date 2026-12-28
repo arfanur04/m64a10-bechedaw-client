@@ -43,6 +43,8 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
   const wishlistIds = (me?.wishlist ?? []).map((w) => (typeof w === "string" ? w : w._id));
   const saved = wishlistIds.includes(id);
   const isOwn = Boolean(me && sellerId && me._id === sellerId);
+  // Admins manage the platform — no buying or wishlist (server enforces 403 too).
+  const isAdmin = me?.role === "admin" || (session?.user as { role?: string } | undefined)?.role === "admin";
 
   const toggleWishlist = async () => {
     if (!session?.user) {
@@ -149,15 +151,17 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
           <div className="mt-7 flex flex-wrap gap-3">
             {isOwn ? (
               <span className="inline-flex h-11 items-center rounded-xl bg-paper px-4 font-semibold ring-1 ring-line">This is your listing</span>
-            ) : (
+            ) : isAdmin ? null : (
               <Link href={`/checkout?listingId=${listing._id}`} className="inline-flex h-11 items-center rounded-xl bg-marigold px-6 font-semibold text-ink transition hover:bg-marigold-dark">
                 Buy now
               </Link>
             )}
-            <AppButton variant="secondary" size="lg" onPress={() => void toggleWishlist()} isPending={wishlistBusy} ariaLabel={saved ? "Remove from wishlist" : "Save to wishlist"}>
-              <Heart className={cn("mr-1.5 h-5 w-5", saved && "fill-rosewood text-rosewood")} aria-hidden />
-              {saved ? "Saved" : "Save"}
-            </AppButton>
+            {!isAdmin ? (
+              <AppButton variant="secondary" size="lg" onPress={() => void toggleWishlist()} isPending={wishlistBusy} ariaLabel={saved ? "Remove from wishlist" : "Save to wishlist"}>
+                <Heart className={cn("mr-1.5 h-5 w-5", saved && "fill-rosewood text-rosewood")} aria-hidden />
+                {saved ? "Saved" : "Save"}
+              </AppButton>
+            ) : null}
           </div>
 
           <div className="mt-8 rounded-2xl bg-white p-5 ring-1 ring-line">
