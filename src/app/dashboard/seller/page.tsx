@@ -104,7 +104,13 @@ export default function SellerOverviewPage() {
                   {a.topListings.map((l) => (
                     <tr key={l._id}>
                       <td className="max-w-[220px] px-4 py-2.5">
-                        <Link href={`/listings/${l._id}`} className="font-medium break-words line-clamp-2 hover:text-pine" title={l.title}>{l.title}</Link>
+                        {l.status === "active" ? (
+                          <Link href={`/listings/${l._id}`} className="font-medium break-words line-clamp-2 hover:text-pine" title={l.title}>{l.title}</Link>
+                        ) : (
+                          // The public page only serves active listings, so
+                          // pending/rejected/sold titles are plain text.
+                          <span className="font-medium break-words line-clamp-2" title={l.title}>{l.title}</span>
+                        )}
                       </td>
                       <td className="px-4 py-2.5 whitespace-nowrap">{formatBDT(l.price)}</td>
                       <td className="px-4 py-2.5 whitespace-nowrap">{l.views}</td>
