@@ -20,6 +20,13 @@ import { Lightbox } from "@/components/ui/lightbox";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { apiErrorMessage } from "@/lib/errors";
 import { formatBDT, formatDate, shortOrderId } from "@/lib/format";
+import { cn } from "@/lib/cn";
+
+const ROLE_TONES: Record<Role, string> = {
+	user: "bg-pine/10 text-pine ring-pine/30",
+	seller: "bg-marigold/20 text-marigold-dark ring-marigold/50",
+	admin: "bg-rosewood/10 text-rosewood ring-rosewood/30",
+};
 
 function AdminUsersContent() {
 	const router = useRouter();
@@ -49,6 +56,9 @@ function AdminUsersContent() {
 	} | null>(null);
 
 	const [expanded, setExpanded] = useState<string | null>(null);
+	// Immediate role selection per row (for the select color); cleared on
+	// mutation error so the control snaps back to the server value.
+	const [roleDraft, setRoleDraft] = useState<Partial<Record<string, Role>>>({});
 	const [avatarPreview, setAvatarPreview] = useState<{ src: string; name: string } | null>(null);
 	const { data: detail } = useAdminUserDetail(expanded);
 
@@ -79,10 +89,16 @@ function AdminUsersContent() {
 			toast.success("Role updated");
 			invalidate();
 		},
-		onError: (e) =>
+		onError: (e, v) => {
+			setRoleDraft((prev) => {
+				const next = { ...prev };
+				delete next[v.id];
+				return next;
+			});
 			toast.danger("Could not update role", {
 				description: apiErrorMessage(e),
-			}),
+			});
+		},
 	});
 
 	return (
@@ -209,15 +225,14 @@ function AdminUsersContent() {
 											</label>
 											<select
 												id={`role-${u._id}`}
-												defaultValue={u.role}
+												value={roleDraft[u._id] ?? u.role}
 												disabled={roleMutation.isPending}
-												onChange={(e) =>
-													roleMutation.mutate({
-														id: u._id,
-														role: e.target.value as Role,
-													})
-												}
-												className="h-9 rounded-lg border border-line bg-white px-2 text-base sm:text-[15px]"
+												onChange={(e) => {
+													const v = e.target.value as Role;
+													setRoleDraft((prev) => ({ ...prev, [u._id]: v }));
+													roleMutation.mutate({ id: u._id, role: v });
+												}}
+												className={cn("h-9 rounded-lg px-2 text-base font-semibold ring-1 sm:text-[15px]", ROLE_TONES[roleDraft[u._id] ?? u.role])}
 											>
 												<option value="user">User</option>
 												<option value="seller">Seller</option>
