@@ -13,6 +13,13 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { AppButton } from "@/components/ui/button";
 import { apiErrorMessage } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
+import { cn } from "@/lib/cn";
+
+const STATUS_TONES: Record<string, string> = {
+  pending: "bg-marigold/20 text-ink ring-marigold/50",
+  approved: "bg-pine/10 text-pine ring-pine/30",
+  rejected: "bg-rosewood/10 text-rosewood ring-rosewood/30",
+};
 import { NidThumbnail } from "@/components/dashboard/nid-thumbnail";
 
 export default function AdminSellersPage() {
@@ -122,7 +129,7 @@ export default function AdminSellersPage() {
                           value={a.status}
                           disabled={reviewMutation.isPending}
                           onChange={(e) => onStatusChange(a, e.target.value)}
-                          className="h-9 rounded-lg border border-line bg-white px-2 text-base sm:text-[15px]"
+                          className={cn("h-9 rounded-lg px-2 text-base font-semibold ring-1 sm:text-[15px]", STATUS_TONES[a.status] ?? "bg-white text-ink ring-line")}
                           aria-label={`Status for ${a.businessName}`}
                         >
                           <option value="pending">Pending</option>
