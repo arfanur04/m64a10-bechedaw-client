@@ -120,7 +120,7 @@ export function Navbar() {
 			<div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-4 sm:px-6">
 				<Logo />
 				<nav
-					className="ml-4 hidden items-center gap-5 lg:flex"
+					className="ml-4 hidden items-center gap-5 xl:flex"
 					aria-label="Primary"
 				>
 					{LINKS.map((l) => (
@@ -272,7 +272,7 @@ export function Navbar() {
 						aria-label={mobileOpen ? "Close menu" : "Open menu"}
 						aria-expanded={mobileOpen}
 						onClick={() => setMobileOpen((v) => !v)}
-						className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-paper lg:hidden"
+						className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-paper xl:hidden"
 					>
 						{mobileOpen ? (
 							<X
@@ -289,7 +289,7 @@ export function Navbar() {
 				</div>
 			</div>
 			{mobileOpen ? (
-				<div className="border-t border-line bg-white px-4 pt-3 pb-5 lg:hidden">
+				<div className="border-t border-line bg-white px-4 pt-3 pb-5 xl:hidden">
 					<form
 						onSubmit={submitSearch}
 						className="mb-3 md:hidden"
