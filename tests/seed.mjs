@@ -36,7 +36,7 @@ const host = assertLocalhost(uri);
 console.log(`TEST_MONGODB_URI host: ${host} (db ${DB_NAME})`);
 
 async function signUp({ email, name }) {
-  for (let attempt = 1; attempt <= 4; attempt++) {
+  for (let attempt = 1; attempt <= 8; attempt++) {
     const res = await fetch(`${APP_URL}/api/auth/sign-up/email`, {
       method: "POST",
       headers: { "content-type": "application/json", origin: APP_URL },
@@ -45,6 +45,10 @@ async function signUp({ email, name }) {
     const text = await res.text();
     if (res.ok) return "created";
     if (/already|exist|registered|duplicate/i.test(text)) return "exists";
+    if (res.status === 429 && attempt < 8) {
+      await new Promise((r) => setTimeout(r, 8000 * attempt)); // auth endpoint rate limit
+      continue;
+    }
     if (res.status >= 500 && attempt < 4) {
       await new Promise((r) => setTimeout(r, 1000 * attempt)); // cold-start/replica-primary races
       continue;
