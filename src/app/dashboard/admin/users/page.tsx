@@ -71,17 +71,30 @@ function AdminUsersContent() {
 
 	const invalidate = () =>
 		queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+	// Immediate ban state per row (for instant Ban/Unban UI update); cleared
+	// after the refetch on success, and on error so the row snaps back.
+	const [banDraft, setBanDraft] = useState<Partial<Record<string, boolean>>>({});
+	const clearBanDraft = (id: string) =>
+		setBanDraft((prev) => {
+			if (!(id in prev)) return prev;
+			const next = { ...prev };
+			delete next[id];
+			return next;
+		});
 	const banMutation = useMutation({
 		mutationFn: (v: { id: string; isBanned: boolean }) =>
 			banUser(v.id, v.isBanned),
-		onSuccess: (_d, v) => {
+		onSuccess: async (_d, v) => {
 			toast.success(v.isBanned ? "User banned" : "User unbanned");
-			invalidate();
+			await invalidate();
+			clearBanDraft(v.id);
 		},
-		onError: (e) =>
+		onError: (e, v) => {
+			clearBanDraft(v.id);
 			toast.danger("Could not update access", {
 				description: apiErrorMessage(e),
-			}),
+			});
+		},
 	});
 	const roleMutation = useMutation({
 		mutationFn: (v: { id: string; role: Role }) => setUserRole(v.id, v.role),
@@ -193,7 +206,7 @@ function AdminUsersContent() {
 										<td className="px-4 py-3">
 											<span className="block font-medium break-words">
 												{u.name}
-												{u.isBanned ? (
+												{(banDraft[u._id] ?? u.isBanned) ? (
 													<span className="ml-2">
 														<StatusBadge
 															value="rejected"
@@ -258,16 +271,17 @@ function AdminUsersContent() {
 											{u.role !== "admin" ? (
 												<button
 													type="button"
+													disabled={banMutation.isPending}
 													onClick={() =>
 														setBanTarget({
 															id: u._id,
 															name: u.name,
-															banned: u.isBanned,
+															banned: banDraft[u._id] ?? u.isBanned,
 														})
 													}
 													className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-semibold text-rosewood ring-1 ring-rosewood/30 hover:bg-rosewood/5"
 												>
-													{u.isBanned ? "Unban" : "Ban"}
+													{(banDraft[u._id] ?? u.isBanned) ? "Unban" : "Ban"}
 												</button>
 											) : null}
 										</span>
@@ -287,7 +301,7 @@ function AdminUsersContent() {
 																<div><dt className="inline font-semibold text-ink">Address: </dt><dd className="inline break-words">{detail.user.address ?? "—"}</dd></div>
 																<div><dt className="inline font-semibold text-ink">Business: </dt><dd className="inline break-words">{detail.user.businessName ?? "—"}{detail.user.businessDescription ? " · " + detail.user.businessDescription : ""}</dd></div>
 																<div><dt className="inline font-semibold text-ink">Role: </dt><dd className="inline capitalize">{detail.user.role} · Seller: {detail.user.sellerStatus}</dd></div>
-																<div><dt className="inline font-semibold text-ink">Access: </dt><dd className="inline">{detail.user.isBanned ? "Banned" : "Active"}</dd></div>
+																<div><dt className="inline font-semibold text-ink">Access: </dt><dd className="inline">{(banDraft[detail.user._id] ?? detail.user.isBanned) ? "Banned" : "Active"}</dd></div>
 																<div><dt className="inline font-semibold text-ink">Joined: </dt><dd className="inline">{formatDate(detail.user.createdAt)}</dd></div>
 																<div><dt className="inline font-semibold text-ink">Wishlist: </dt><dd className="inline">{detail.user.wishlist?.length ?? 0} items</dd></div>
 															</dl>
@@ -360,11 +374,13 @@ function AdminUsersContent() {
 				isPending={banMutation.isPending}
 				onClose={() => setBanTarget(null)}
 				onConfirm={() => {
-					if (banTarget)
+					if (banTarget) {
+						setBanDraft((prev) => ({ ...prev, [banTarget.id]: !banTarget.banned }));
 						banMutation.mutate({
 							id: banTarget.id,
 							isBanned: !banTarget.banned,
 						});
+					}
 					setBanTarget(null);
 				}}
 			/>
