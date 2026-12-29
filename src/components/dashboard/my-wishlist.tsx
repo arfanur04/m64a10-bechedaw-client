@@ -39,7 +39,7 @@ export function MyWishlist() {
     <div>
       <PageTitle title="My wishlist" subtitle="Saved listings" />
       {isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden>
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="h-64 animate-pulse rounded-2xl bg-white ring-1 ring-line" />
           ))}
@@ -54,7 +54,7 @@ export function MyWishlist() {
           onAction={() => router.push("/listings")}
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => (
             <article key={item.id} className="flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-line">
               <div className="relative aspect-[4/3] bg-paper">

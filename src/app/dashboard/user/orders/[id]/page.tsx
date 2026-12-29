@@ -89,8 +89,8 @@ export default function BuyerOrderDetailsPage({ params }: { params: Promise<{ id
   return (
     <div>
       <PageTitle title={`Order ${shortOrderId(order._id)}`} subtitle="Buyer account" />
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="space-y-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="min-w-0 space-y-6">
           <section className="rounded-2xl bg-white p-6 ring-1 ring-line">
             <div className="flex flex-wrap gap-5">
               <div className="relative h-28 w-36 shrink-0 overflow-hidden rounded-xl bg-paper">

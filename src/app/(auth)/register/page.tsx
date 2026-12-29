@@ -80,7 +80,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <main className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_460px]">
+    <main className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_460px]">
       <div className="hidden lg:block">
         <PriceTag>Join Bechedaw</PriceTag>
         <h1 className="mt-5 text-5xl leading-[1.05] font-bold">
@@ -97,7 +97,7 @@ export default function RegisterPage() {
         </ul>
       </div>
 
-      <section aria-labelledby="register-heading">
+      <section aria-labelledby="register-heading" className="min-w-0">
         <h1 id="register-heading" className="text-3xl font-bold lg:sr-only">Create your account</h1>
         <p className="mt-1.5 text-ink-soft">Choose how you want to start.</p>
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4 rounded-3xl bg-white p-6 ring-1 ring-line" noValidate>

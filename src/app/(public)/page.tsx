@@ -84,7 +84,7 @@ export default function HomePage() {
     <main>
       {/* Hero */}
       <section className="mx-auto max-w-7xl px-4 pt-12 pb-10 sm:px-6 lg:pt-16">
-        <div className="grid items-center gap-10 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
           <div>
             <FadeIn>
               <PriceTag>Pre-owned marketplace · Bangladesh</PriceTag>
@@ -108,7 +108,7 @@ export default function HomePage() {
               </div>
             </FadeIn>
           </div>
-          <FadeIn className="relative">
+          <FadeIn className="relative min-w-0">
             <div className="grid grid-cols-2 gap-4">
               {(featured.data?.data ?? []).slice(0, 2).map((l) => (
                 <div key={l._id} className="rounded-3xl bg-white p-5 ring-1 ring-line">
@@ -145,7 +145,7 @@ export default function HomePage() {
         ) : !featured.data?.data.length ? (
           <EmptyState title="No featured listings yet" description="Check back soon — new checked items are added by verified sellers." actionLabel="Browse all listings" onAction={() => router.push("/listings")} />
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {featured.data.data.map((l, i) => (
               <ListingCard key={l._id} listing={l} eager={i < 4} />
             ))}
@@ -159,19 +159,19 @@ export default function HomePage() {
           <h2 id="categories-heading" className="mb-6 text-3xl font-bold">Popular categories</h2>
         </FadeIn>
         {categories.isLoading ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="h-24 animate-pulse rounded-2xl bg-white ring-1 ring-line" />
             ))}
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {(categories.data ?? []).map((c) => (
               <Link key={c._id} href={`/categories/${c._id}`} className="group flex items-center gap-4 rounded-2xl bg-white p-5 ring-1 ring-line transition hover:ring-marigold">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-marigold/25 text-ink transition group-hover:bg-marigold">
                   <FolderOpen className="h-6 w-6" aria-hidden />
                 </span>
-                <span>
+                <span className="min-w-0">
                   <span className="block font-heading text-lg font-semibold">{c.name}</span>
                   {c.description ? <span className="block text-sm text-ink-soft">{c.description}</span> : null}
                 </span>
@@ -188,7 +188,7 @@ export default function HomePage() {
           <FadeIn>
             <h2 id="how-heading" className="mb-8 text-center text-3xl font-bold">How it works</h2>
           </FadeIn>
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s) => (
               <FadeIn key={s.n}>
                 <div className="text-center">
@@ -207,7 +207,7 @@ export default function HomePage() {
         <FadeIn>
           <h2 id="why-heading" className="mb-8 text-3xl font-bold">Why choose Bechedaw</h2>
         </FadeIn>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {WHY.map((w) => (
             <FadeIn key={w.title}>
               <div className="h-full rounded-2xl bg-white p-5 ring-1 ring-line">
@@ -226,15 +226,15 @@ export default function HomePage() {
           <h2 id="testimonials-heading" className="mb-8 text-3xl font-bold">What buyers say</h2>
         </FadeIn>
         {testimonials.isLoading ? (
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
               <div key={i} className="h-36 animate-pulse rounded-2xl bg-white ring-1 ring-line" />
             ))}
           </div>
         ) : testimonials.data?.length ? (
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {testimonials.data.slice(0, 3).map((t) => (
-              <figure key={t._id} className="rounded-2xl bg-white p-6 ring-1 ring-line">
+              <figure key={t._id} className="min-w-0 rounded-2xl bg-white p-6 ring-1 ring-line">
                 <span className="flex gap-0.5 text-marigold-dark" aria-label={`${t.rating} out of 5 stars`}>
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star key={i} className={`h-4 w-4 ${i < t.rating ? "fill-current" : "opacity-30"}`} aria-hidden />

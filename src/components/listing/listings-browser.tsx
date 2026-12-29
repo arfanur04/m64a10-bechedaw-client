@@ -118,7 +118,7 @@ export function ListingsBrowser({ presetCategoryId, defaultTitle = "Browse listi
       >
         <SlidersHorizontal className="h-5 w-5" aria-hidden /> {showFilters ? "Hide filters" : "Show filters"}
       </button>
-      <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[280px_1fr]">
         <form onSubmit={apply} className={cn("h-fit space-y-4 rounded-2xl bg-white p-5 ring-1 ring-line lg:sticky lg:top-24", !showFilters && "hidden lg:block")} aria-label="Listing filters">
           <Field label="Search" htmlFor="filter-search">
             <span className="relative block">
@@ -175,7 +175,7 @@ export function ListingsBrowser({ presetCategoryId, defaultTitle = "Browse listi
           </AppButton>
         </form>
 
-        <section aria-label="Results">
+        <section aria-label="Results" className="min-w-0">
           {isLoading ? (
             <SkeletonGrid count={9} />
           ) : isError ? (
@@ -184,7 +184,7 @@ export function ListingsBrowser({ presetCategoryId, defaultTitle = "Browse listi
             <EmptyState title="No listings match those filters" description="Try a wider price range, another category, or clear the filters." actionLabel="Clear filters" onAction={clear} />
           ) : (
             <>
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {data.data.map((l, i) => (
                   <ListingCard key={l._id} listing={l} eager={i < 4} />
                 ))}

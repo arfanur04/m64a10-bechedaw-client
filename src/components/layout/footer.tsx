@@ -70,7 +70,7 @@ export function Footer() {
 
   return (
     <footer className="mt-auto bg-ink text-white">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo dark />
           <p className="mt-4 max-w-xs text-sm text-white/70">Buy and sell pre-owned goods nearby.</p>

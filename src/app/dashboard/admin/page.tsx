@@ -47,7 +47,7 @@ export default function AdminOverviewPage() {
   return (
     <div>
       <PageTitle title="Overview" subtitle="Admin account" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard label="Users" value={a.totalUsers.toLocaleString()} href="/dashboard/admin/users" />
         <StatCard label="Sellers" value={String(sellers)} href="/dashboard/admin/users?role=seller" />
         <StatCard label="Listings" value={String(sum(a.listingsByStatus))} href="/dashboard/admin/listings" />
@@ -56,10 +56,10 @@ export default function AdminOverviewPage() {
         <StatCard label="Applications" value={String(pendingApps)} hint="pending review" />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <ChartCard title="Monthly listings and orders">
           {monthly.length ? (
-            <div className="h-64 w-full">
+            <div className="h-64 w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={monthly} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#dde3da" vertical={false} />

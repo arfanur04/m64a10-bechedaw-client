@@ -92,7 +92,7 @@ export function ListingForm({ listing }: ListingFormProps) {
       <Field label="Description" htmlFor="listing-desc" error={errors.description?.message}>
         <textarea id="listing-desc" rows={5} placeholder="Age, faults and what is included" className={inputClass} {...register("description")} />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Category" htmlFor="listing-category" error={errors.categoryId?.message}>
           <select id="listing-category" className={inputClass} disabled={catsLoading} {...register("categoryId")}>
             <option value="">Choose one</option>
@@ -109,7 +109,7 @@ export function ListingForm({ listing }: ListingFormProps) {
           </select>
         </Field>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Price in ৳" htmlFor="listing-price" error={errors.price?.message}>
           <input id="listing-price" type="number" min={0} step="any" inputMode="decimal" placeholder="0" className={inputClass} {...register("price", { valueAsNumber: true })} />
         </Field>

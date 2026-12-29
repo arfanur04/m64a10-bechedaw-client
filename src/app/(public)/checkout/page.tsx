@@ -94,8 +94,8 @@ function CheckoutForm() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <PageTitle title="Checkout" subtitle="Your payment is verified by our server after Stripe." />
-      <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 rounded-3xl bg-white p-6 ring-1 ring-line" noValidate>
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px]">
+        <form onSubmit={handleSubmit(onSubmit)} className="min-w-0 space-y-4 rounded-3xl bg-white p-6 ring-1 ring-line" noValidate>
           <Field label="Email" htmlFor="ship-email" hint="Your account email, used for order updates">
             <input id="ship-email" type="email" autoComplete="email" value={session?.user?.email ?? ""} readOnly disabled className={inputClass} />
           </Field>
@@ -108,7 +108,7 @@ function CheckoutForm() {
           <Field label="Address" htmlFor="ship-address" error={errors.address?.message}>
             <textarea id="ship-address" rows={3} placeholder="House, road, area, district" autoComplete="street-address" className={inputClass} {...register("address")} />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="City (optional)" htmlFor="ship-city" error={errors.city?.message}>
               <input id="ship-city" placeholder="Dhaka" className={inputClass} {...register("city")} />
             </Field>
@@ -140,7 +140,7 @@ function CheckoutForm() {
                 <span className="flex h-full w-full items-center justify-center text-ink/25"><Package className="h-8 w-8" aria-hidden /></span>
               )}
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="font-heading font-semibold">{listing.title}</p>
               <p className="text-sm text-ink-soft">{conditionLabel(listing.condition)} · {listing.location}</p>
               <p className="mt-1"><PriceTag>{formatBDT(listing.price)}</PriceTag></p>

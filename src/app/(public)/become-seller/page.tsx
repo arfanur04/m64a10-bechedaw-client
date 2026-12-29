@@ -9,8 +9,8 @@ import { AppButton } from "@/components/ui/button";
 export default function BecomeSellerPage() {
   const { data: session, isPending } = useSession();
   return (
-    <main className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_480px]">
-      <div>
+    <main className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_480px]">
+      <div className="min-w-0">
         <PriceTag>Sell on Bechedaw</PriceTag>
         <h1 className="mt-5 text-4xl leading-tight font-bold sm:text-5xl">
           Good things deserve
@@ -26,7 +26,7 @@ export default function BecomeSellerPage() {
           <li>✓ New listings start as pending until reviewed</li>
         </ul>
       </div>
-      <section aria-label="Seller application">
+      <section aria-label="Seller application" className="min-w-0">
         {isPending ? (
           <div className="h-96 animate-pulse rounded-3xl bg-white ring-1 ring-line" />
         ) : session?.user ? (

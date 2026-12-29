@@ -56,14 +56,14 @@ export default function BuyerOverviewPage() {
   return (
     <div>
       <PageTitle title="Overview" subtitle="Buyer account" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Total orders" value={String(totalOrders)} href="/dashboard/user/orders" />
         <StatCard label="Amount spent" value={formatBDT(a.totalSpent)} />
         <StatCard label="Wishlist" value={String(a.wishlistCount)} href="/dashboard/user/wishlist" />
         <StatCard label="Reviews given" value={String(a.reviewsGiven)} href="/dashboard/user/reviews" />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <ChartCard title="Monthly orders">
           <MonthlyBarChart data={monthlyOrders} dataKey="count" label="Orders" />
         </ChartCard>

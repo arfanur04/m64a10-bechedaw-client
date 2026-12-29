@@ -101,7 +101,7 @@ export default function AdminCategoriesPage() {
   return (
     <div>
       <PageTitle title="Categories" subtitle="Admin account" />
-      <form onSubmit={handleSubmit((v) => saveMutation.mutate(v))} className="mb-6 grid gap-4 rounded-2xl bg-white p-6 ring-1 ring-line sm:grid-cols-2" noValidate>
+      <form onSubmit={handleSubmit((v) => saveMutation.mutate(v))} className="mb-6 grid grid-cols-1 gap-4 rounded-2xl bg-white p-6 ring-1 ring-line sm:grid-cols-2" noValidate>
         <p className="font-heading text-lg font-semibold sm:col-span-2">
           {editing ? `Edit “${editing.name}”` : "Add new category"}
         </p>

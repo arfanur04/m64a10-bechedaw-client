@@ -23,7 +23,7 @@ export default function AboutPage() {
         an admin, listings are moderated before they appear, and payments run through Stripe Checkout with server-side
         verification — so what you see is what you get, and your money moves safely.
       </p>
-      <div className="mt-10 grid gap-4 sm:grid-cols-3">
+      <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
         {VALUES.map((v) => (
           <div key={v.title} className="rounded-2xl bg-white p-6 ring-1 ring-line">
             <v.icon className="h-8 w-8 text-pine" aria-hidden />

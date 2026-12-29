@@ -11,7 +11,7 @@ export default function CategoriesPage() {
     <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <PageTitle title="Categories" subtitle="Browse pre-owned goods by category." />
       {isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="h-28 animate-pulse rounded-2xl bg-white ring-1 ring-line" />
           ))}
@@ -21,7 +21,7 @@ export default function CategoriesPage() {
       ) : !data?.length ? (
         <EmptyState title="No categories yet" description="Categories will appear here once an admin adds them." />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {data.map((c) => (
             <Link key={c._id} href={`/categories/${c._id}`} className="group flex items-center gap-4 rounded-2xl bg-white p-5 ring-1 ring-line transition hover:ring-marigold">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-marigold/25 transition group-hover:bg-marigold">

@@ -49,7 +49,7 @@ export default function SellerOverviewPage() {
   return (
     <div>
       <PageTitle title="Overview" subtitle="Seller account" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard label="Active listings" value={String(byStatus("active"))} href="/dashboard/seller/listings?status=active" />
         <StatCard label="Pending" value={String(byStatus("pending"))} href="/dashboard/seller/listings?status=pending" />
         <StatCard label="Sold" value={String(byStatus("sold"))} href="/dashboard/seller/listings?status=sold" />
@@ -59,7 +59,7 @@ export default function SellerOverviewPage() {
         <StatCard label="To ship" value={String(toShip.data?.meta.total ?? 0)} hint={`★ ${a.averageRating.toFixed(1)} average rating`} href="/dashboard/seller/sales?status=confirmed" />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <ChartCard title="Monthly revenue">
           <MonthlyAreaChart data={monthlyRevenue} dataKey="revenue" label="Revenue" />
         </ChartCard>
@@ -68,10 +68,10 @@ export default function SellerOverviewPage() {
         </ChartCard>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <ChartCard title="Popular categories">
           {a.popularCategories.length ? (
-            <div className="h-64 w-full">
+            <div className="h-64 w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={a.popularCategories} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#dde3da" vertical={false} />

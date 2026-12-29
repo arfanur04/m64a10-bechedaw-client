@@ -70,7 +70,7 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
 
   if (isLoading) {
     return (
-      <main className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2">
+      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2">
         <div className="aspect-[4/3] animate-pulse rounded-3xl bg-ink/10" />
         <div className="space-y-4">
           <div className="h-9 w-3/4 animate-pulse rounded bg-ink/10" />
@@ -95,8 +95,8 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <div className="grid gap-10 lg:grid-cols-2">
-        <div>
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
+        <div className="min-w-0">
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-paper ring-1 ring-line">
             {mainImage ? (
               <Image src={mainImage} alt={listing.title} fill preload fetchPriority="high" unoptimized={needsUnoptimized(mainImage)} sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
@@ -127,7 +127,7 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
           ) : null}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <h1 className="text-3xl font-bold sm:text-4xl">{listing.title}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-ink-soft">
             <span>{listingCategoryName(listing)}</span>
@@ -190,13 +190,13 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
       <section id="seller-reviews" className="mt-12 scroll-mt-24" aria-labelledby="reviews-heading">
         <h2 id="reviews-heading" className="mb-4 text-2xl font-bold">Seller reviews</h2>
         {reviewsQuery.isLoading ? (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {Array.from({ length: 2 }).map((_, i) => (
               <div key={i} className="h-28 animate-pulse rounded-2xl bg-white ring-1 ring-line" />
             ))}
           </div>
         ) : reviewsQuery.data?.data.length ? (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {reviewsQuery.data.data.slice(0, 6).map((r) => (
               <article key={r._id} className="rounded-2xl bg-white p-5 ring-1 ring-line">
                 <p className="flex gap-0.5 text-marigold-dark" aria-label={`${r.rating} out of 5 stars`}>
@@ -219,7 +219,7 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
       {similarItems.length ? (
         <section className="mt-12" aria-labelledby="similar-heading">
           <h2 id="similar-heading" className="mb-5 text-2xl font-bold">Similar listings</h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {similarItems.map((l) => (
               <ListingCard key={l._id} listing={l} />
             ))}

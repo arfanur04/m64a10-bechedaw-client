@@ -36,8 +36,8 @@ export default function ContactPage() {
   };
 
   return (
-    <main className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_480px]">
-      <div>
+    <main className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_480px]">
+      <div className="min-w-0">
         <PriceTag>Contact us</PriceTag>
         <h1 className="mt-5 text-4xl font-bold sm:text-5xl">Talk to our team</h1>
         <p className="mt-4 max-w-md text-lg text-ink-soft">We reply within one working day.</p>
@@ -50,7 +50,7 @@ export default function ContactPage() {
           </li>
         </ul>
       </div>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 rounded-3xl bg-white p-6 ring-1 ring-line" noValidate>
+      <form onSubmit={handleSubmit(onSubmit)} className="min-w-0 space-y-4 rounded-3xl bg-white p-6 ring-1 ring-line" noValidate>
         <h2 className="font-heading text-xl font-semibold">Contact us</h2>
         <Field label="Name" htmlFor="contact-name" error={errors.name?.message}>
           <input id="contact-name" placeholder="Full name" autoComplete="name" className={inputClass} {...register("name")} />
