@@ -10,6 +10,7 @@ import { OrderActions } from "@/components/dashboard/order-actions";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { ChartCard, MonthlyAreaChart, MonthlyBarChart, fillMonths } from "@/components/dashboard/charts";
 import { ErrorState, PageTitle, SkeletonTable } from "@/components/ui/states";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { formatBDT } from "@/lib/format";
 
 export default function SellerOverviewPage() {
@@ -107,7 +108,7 @@ export default function SellerOverviewPage() {
                       </td>
                       <td className="px-4 py-2.5 whitespace-nowrap">{formatBDT(l.price)}</td>
                       <td className="px-4 py-2.5 whitespace-nowrap">{l.views}</td>
-                      <td className="px-4 py-2.5 whitespace-nowrap capitalize">{l.status}</td>
+                      <td className="px-4 py-2.5 whitespace-nowrap"><StatusBadge value={l.status} /></td>
                     </tr>
                   ))}
                 </tbody>
