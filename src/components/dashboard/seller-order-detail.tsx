@@ -94,8 +94,8 @@ export function SellerOrderDetail({ id, viewer }: { id: string; viewer: "buyer" 
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="font-heading text-xl font-semibold">{order.listingSnapshot.title}</h2>
-                <p className="mt-1 text-sm text-ink-soft">{conditionLabel(order.listingSnapshot.condition)} · {order.listingSnapshot.location}</p>
+                <h2 className="font-heading text-xl font-semibold break-words">{order.listingSnapshot.title}</h2>
+                <p className="mt-1 text-sm break-words text-ink-soft">{conditionLabel(order.listingSnapshot.condition)} · {order.listingSnapshot.location}</p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <PriceTag>{formatBDT(order.amount)}</PriceTag>
                   <StatusBadge value={order.paymentStatus} label={`Payment: ${order.paymentStatus}`} />
@@ -103,7 +103,7 @@ export function SellerOrderDetail({ id, viewer }: { id: string; viewer: "buyer" 
                 </div>
               </div>
             </div>
-            <p className="mt-5 text-sm text-ink-soft"><span className="font-semibold text-ink">Shipping:</span> {address}</p>
+            <p className="mt-5 text-sm break-words text-ink-soft"><span className="font-semibold text-ink">Shipping:</span> {address}</p>
             {order.refundRequested ? <p className="mt-2 text-sm font-medium text-rosewood">Refund requested by the buyer — an admin will review it.</p> : null}
             <div className="mt-5 flex flex-wrap gap-2">
               <OrderActions order={order} viewer={viewer} detailBase={viewer === "seller" ? "/dashboard/seller/sales" : "/dashboard/seller/purchases"} />
@@ -155,7 +155,7 @@ export function SellerOrderDetail({ id, viewer }: { id: string; viewer: "buyer" 
                   </button>
                 ) : null}
               </div>
-              <p className="mt-3 text-[15px] whitespace-pre-line">{orderReview.comment ?? "No comment."}</p>
+              <p className="mt-3 text-[15px] break-words whitespace-pre-line">{orderReview.comment ?? "No comment."}</p>
               {viewer === "buyer" && editingReview ? (
                 <EditReviewModal key={orderReview._id} review={orderReview} onClose={() => setEditingReview(false)} />
               ) : null}

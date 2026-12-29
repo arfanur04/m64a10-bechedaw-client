@@ -105,7 +105,7 @@ export function SellerApplicationForm({ onSubmitted }: { onSubmitted?: () => voi
           <ul className="divide-y divide-line">
             {applications.map((a) => (
               <li key={a._id} className="flex flex-wrap items-center gap-2 py-3">
-                <span className="font-medium">{a.businessName}</span>
+                <span className="font-medium break-words">{a.businessName}</span>
                 <StatusBadge value={a.status} />
                 {a.status === "pending" ? <CancelApplicationButton applicationId={a._id} businessName={a.businessName} /> : null}
                 {a.hasNidDocument ? <NidThumbnail applicationId={a._id} name={a.businessName} /> : null}

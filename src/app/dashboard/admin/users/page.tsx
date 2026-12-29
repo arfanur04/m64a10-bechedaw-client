@@ -175,7 +175,7 @@ function AdminUsersContent() {
 											)}
 										</td>
 										<td className="px-4 py-3">
-											<span className="block font-medium">
+											<span className="block font-medium break-words">
 												{u.name}
 												{u.isBanned ? (
 													<span className="ml-2">
@@ -186,7 +186,7 @@ function AdminUsersContent() {
 													</span>
 												) : null}
 											</span>
-											<span className="block text-sm text-ink-soft">{u.email}</span>
+											<span className="block max-w-[240px] truncate text-sm text-ink-soft" title={u.email}>{u.email}</span>
 										</td>
 										<td className="px-4 py-3 capitalize">
 											{u.role}
@@ -197,7 +197,7 @@ function AdminUsersContent() {
 										<td className="px-4 py-3 text-sm text-ink-soft">
 											Joined {formatDate(u.createdAt)}
 											{u.businessName ? (
-												<span className="block">{u.businessName}</span>
+												<span className="block break-words">{u.businessName}</span>
 											) : null}
 										</td>
 										<td className="px-4 py-3">

@@ -106,7 +106,7 @@ function SellerListingsContent() {
                 {rows.map((l) => (
                   <tr key={l._id}>
                     <td className="px-4 py-3">
-                      <Link href={`/listings/${l._id}`} className="font-medium hover:text-pine">{l.title}</Link>
+                      <Link href={`/listings/${l._id}`} className="font-medium break-words hover:text-pine">{l.title}</Link>
                       {l.isFeatured ? <span className="ml-2 text-xs font-semibold text-marigold-dark">★ Featured</span> : null}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">{formatBDT(l.price)}</td>

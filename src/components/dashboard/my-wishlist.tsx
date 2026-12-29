@@ -71,16 +71,16 @@ export function MyWishlist() {
               </div>
               <div className="flex flex-1 flex-col p-4">
                 {item.available ? (
-                  <Link href={`/listings/${item.id}`} className="font-heading font-semibold hover:text-pine">
+                  <Link href={`/listings/${item.id}`} className="font-heading font-semibold break-words hover:text-pine">
                     {item.title}
                   </Link>
                 ) : (
-                  <span className="font-heading font-semibold">{item.title}</span>
+                  <span className="font-heading font-semibold break-words">{item.title}</span>
                 )}
                 <p className="mt-1.5">
                   <PriceTag>{formatBDT(item.price)}</PriceTag>
                 </p>
-                <p className="mt-1 text-sm text-ink-soft">
+                <p className="mt-1 text-sm break-words text-ink-soft">
                   {conditionLabel(item.condition)} · {item.category} · {item.location}
                 </p>
                 <div className="mt-auto flex flex-wrap gap-2 pt-4">

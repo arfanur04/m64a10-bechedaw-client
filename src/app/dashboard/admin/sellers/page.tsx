@@ -112,10 +112,10 @@ export default function AdminSellersPage() {
                 return (
                   <tr key={a._id}>
                     <td className="px-4 py-3">
-                      <span className="block font-medium">{a.businessName}</span>
+                      <span className="block font-medium break-words">{a.businessName}</span>
                       {a.businessDescription ? <span className="block text-sm text-ink-soft">{a.businessDescription}</span> : null}
                     </td>
-                    <td className="px-4 py-3">{owner ? <><span className="block">{owner.name}</span><span className="block text-sm text-ink-soft">{owner.email}</span></> : a.userId.slice(-8)}</td>
+                    <td className="px-4 py-3">{owner ? <><span className="block">{owner.name}</span><span className="block max-w-[240px] truncate text-sm text-ink-soft" title={owner.email}>{owner.email}</span></> : a.userId.slice(-8)}</td>
                     <td className="px-4 py-3">
                       <span className="flex flex-wrap items-center gap-2">
                         <select

@@ -128,7 +128,7 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
         </div>
 
         <div className="min-w-0">
-          <h1 className="text-3xl font-bold sm:text-4xl">{listing.title}</h1>
+          <h1 className="text-3xl font-bold break-words sm:text-4xl">{listing.title}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-ink-soft">
             <span>{listingCategoryName(listing)}</span>
             <span className="inline-flex items-center gap-1">
@@ -145,7 +145,7 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
             {listing.isFeatured ? <StatusBadge value="featured" label="Featured" /> : null}
           </div>
 
-          <p className="mt-6 leading-relaxed whitespace-pre-line text-ink-soft">{listing.description}</p>
+          <p className="mt-6 leading-relaxed break-words whitespace-pre-line text-ink-soft">{listing.description}</p>
           <p className="mt-3 text-sm text-ink-soft">Listed {formatDate(listing.createdAt)}</p>
 
           <div className="mt-7 flex flex-wrap gap-3">
@@ -165,7 +165,7 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
           </div>
 
           <div className="mt-8 rounded-2xl bg-white p-5 ring-1 ring-line">
-            <p className="flex items-center gap-2 font-heading text-lg font-semibold">
+            <p className="flex items-center gap-2 font-heading text-lg font-semibold break-words">
               {seller?.businessName ?? seller?.name ?? "Bechedaw seller"}
               <BadgeCheck className="h-5 w-5 text-pine" aria-hidden />
               <span className="text-sm font-normal text-ink-soft">, verified seller</span>
@@ -204,8 +204,8 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
                     <Star key={i} className={`h-4 w-4 ${i < r.rating ? "fill-current" : "opacity-30"}`} aria-hidden />
                   ))}
                 </p>
-                {r.comment ? <p className="mt-2">“{r.comment}”</p> : null}
-                <p className="mt-2 text-sm text-ink-soft">
+                {r.comment ? <p className="mt-2 break-words">“{r.comment}”</p> : null}
+                <p className="mt-2 text-sm break-words text-ink-soft">
                   {typeof r.reviewerId === "object" ? r.reviewerId.name : "Buyer"} · {formatDate(r.createdAt)}
                 </p>
               </article>

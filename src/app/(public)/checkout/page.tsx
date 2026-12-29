@@ -141,8 +141,8 @@ function CheckoutForm() {
               )}
             </div>
             <div className="min-w-0">
-              <p className="font-heading font-semibold">{listing.title}</p>
-              <p className="text-sm text-ink-soft">{conditionLabel(listing.condition)} · {listing.location}</p>
+              <p className="font-heading font-semibold break-words">{listing.title}</p>
+              <p className="text-sm break-words text-ink-soft">{conditionLabel(listing.condition)} · {listing.location}</p>
               <p className="mt-1"><PriceTag>{formatBDT(listing.price)}</PriceTag></p>
             </div>
           </div>

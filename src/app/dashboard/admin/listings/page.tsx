@@ -216,11 +216,11 @@ function AdminListingsContent() {
                     <tr key={l._id}>
                       <td className="px-4 py-3">
                         {l.status === "active" ? (
-                          <Link href={`/listings/${l._id}`} className="font-medium hover:text-pine">{l.title}</Link>
+                          <Link href={`/listings/${l._id}`} className="font-medium break-words hover:text-pine">{l.title}</Link>
                         ) : (
                           // The public page only serves active listings, so
                           // pending/rejected/sold titles open the admin detail view.
-                          <button type="button" onClick={() => setViewing(l)} className="font-medium hover:text-pine">{l.title}</button>
+                          <button type="button" onClick={() => setViewing(l)} className="font-medium break-words hover:text-pine">{l.title}</button>
                         )}
                       </td>
                       <td className="px-4 py-3">{seller?.businessName ?? seller?.name ?? (typeof l.sellerId === "string" ? l.sellerId.slice(-8) : "Seller")}</td>

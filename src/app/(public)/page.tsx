@@ -113,8 +113,8 @@ export default function HomePage() {
               {(featured.data?.data ?? []).slice(0, 2).map((l) => (
                 <div key={l._id} className="rounded-3xl bg-white p-5 ring-1 ring-line">
                   <PriceTag>{formatBDT(l.price)}</PriceTag>
-                  <p className="mt-3 font-heading font-semibold">{l.title}</p>
-                  <p className="text-sm text-ink-soft">{l.location}</p>
+                  <p className="mt-3 font-heading font-semibold break-words">{l.title}</p>
+                  <p className="text-sm break-words text-ink-soft">{l.location}</p>
                 </div>
               ))}
               {priceTags.length === 0 ? (
@@ -172,8 +172,8 @@ export default function HomePage() {
                   <FolderOpen className="h-6 w-6" aria-hidden />
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-heading text-lg font-semibold">{c.name}</span>
-                  {c.description ? <span className="block text-sm text-ink-soft">{c.description}</span> : null}
+                  <span className="block font-heading text-lg font-semibold break-words">{c.name}</span>
+                  {c.description ? <span className="block text-sm break-words text-ink-soft">{c.description}</span> : null}
                 </span>
                 <ArrowRight className="ml-auto h-5 w-5 text-ink/30 transition group-hover:text-ink" aria-hidden />
               </Link>
@@ -240,8 +240,8 @@ export default function HomePage() {
                     <Star key={i} className={`h-4 w-4 ${i < t.rating ? "fill-current" : "opacity-30"}`} aria-hidden />
                   ))}
                 </span>
-                <blockquote className="mt-3 font-heading text-lg leading-snug">“{t.comment ?? "Great experience on Bechedaw."}”</blockquote>
-                <figcaption className="mt-3 text-sm text-ink-soft">
+                <blockquote className="mt-3 font-heading text-lg leading-snug break-words">“{t.comment ?? "Great experience on Bechedaw."}”</blockquote>
+                <figcaption className="mt-3 text-sm break-words text-ink-soft">
                   {typeof t.reviewerId === "object" ? t.reviewerId.name : "Bechedaw buyer"}
                   {typeof t.listingId === "object" && t.listingId.title ? ` · ${t.listingId.title}` : ""}
                 </figcaption>

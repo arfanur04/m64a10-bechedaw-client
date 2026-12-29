@@ -200,7 +200,7 @@ export default function AdminCategoriesPage() {
                           <ImageIcon className="h-5 w-5" />
                         </span>
                       )}
-                      <span className="font-medium">{c.name}</span>
+                      <span className="font-medium break-words">{c.name}</span>
                     </span>
                   </td>
                   <td className="px-4 py-3">{c.description ?? "—"}</td>

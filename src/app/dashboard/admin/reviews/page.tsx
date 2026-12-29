@@ -74,7 +74,7 @@ export default function AdminReviewsPage() {
                   const reviewer = reviewReviewer(r);
                   return (
                     <tr key={r._id}>
-                      <td className="px-4 py-3">{reviewer ? <><span className="block">{reviewer.name}</span><span className="block text-sm text-ink-soft">{reviewer.email}</span></> : "Unknown"}</td>
+                      <td className="px-4 py-3">{reviewer ? <><span className="block">{reviewer.name}</span><span className="block max-w-[240px] truncate text-sm text-ink-soft" title={reviewer.email}>{reviewer.email}</span></> : "Unknown"}</td>
                       <td className="px-4 py-3">{r.sellerId.slice(-8)}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span className="flex gap-0.5 text-marigold-dark" aria-label={`${r.rating} out of 5 stars`}>

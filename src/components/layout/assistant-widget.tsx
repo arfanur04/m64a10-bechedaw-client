@@ -100,7 +100,7 @@ export function AssistantWidget() {
               <div key={i} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
                 <div
                   className={cn(
-                    "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm whitespace-pre-line",
+                    "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm break-words whitespace-pre-line",
                     m.role === "user" ? "rounded-br-md bg-ink text-white" : "rounded-bl-md bg-white ring-1 ring-line",
                   )}
                 >
@@ -110,10 +110,10 @@ export function AssistantWidget() {
                       {m.listings.map((l) => (
                         <Link key={l.id} href={`/listings/${l.id}`} onClick={() => setOpen(false)} className="block rounded-xl bg-paper p-3 ring-1 ring-line transition hover:ring-marigold">
                           <span className="flex items-center justify-between gap-2">
-                            <span className="font-heading text-sm font-semibold">{l.title}</span>
+                            <span className="min-w-0 font-heading text-sm font-semibold break-words">{l.title}</span>
                             <PriceTag>{formatBDT(l.price)}</PriceTag>
                           </span>
-                          <span className="mt-1 block text-xs text-ink-soft">
+                          <span className="mt-1 block text-xs break-words text-ink-soft">
                             {l.category} · {conditionLabel(l.condition)} · {l.location}
                           </span>
                           <span className="mt-1 block text-xs font-semibold text-pine">View details</span>

@@ -27,7 +27,7 @@ export function ListingCard({ listing, eager = false }: { listing: Listing; eage
         ) : null}
       </div>
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="font-heading text-[17px] leading-snug font-semibold">
+        <h3 className="font-heading text-[17px] leading-snug font-semibold break-words">
           <Link href={`/listings/${listing._id}`} className="hover:text-pine">
             {listing.title}
           </Link>
@@ -35,11 +35,11 @@ export function ListingCard({ listing, eager = false }: { listing: Listing; eage
         <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{listing.description}</p>
         <p className="mt-2 flex items-center gap-1 text-sm text-ink-soft">
           <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-          <span>
+          <span className="break-words">
             {listingCategoryName(listing)} in {listing.location}
           </span>
         </p>
-        {seller ? <p className="mt-1 text-xs text-ink-soft">by {seller.businessName ?? seller.name}</p> : null}
+        {seller ? <p className="mt-1 text-xs break-words text-ink-soft">by {seller.businessName ?? seller.name}</p> : null}
         <div className="mt-3 flex items-center justify-between gap-2">
           <StatusBadge value={listing.condition} label={conditionLabel(listing.condition)} />
           <span className="inline-flex items-center gap-1 text-xs text-ink-soft">

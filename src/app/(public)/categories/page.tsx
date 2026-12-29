@@ -28,7 +28,7 @@ export default function CategoriesPage() {
                 <FolderOpen className="h-6 w-6" aria-hidden />
               </span>
               <span className="min-w-0">
-                <span className="block font-heading text-lg font-semibold">{c.name}</span>
+                <span className="block font-heading text-lg font-semibold break-words">{c.name}</span>
                 {c.description ? <span className="block truncate text-sm text-ink-soft">{c.description}</span> : null}
               </span>
               <ArrowRight className="ml-auto h-5 w-5 shrink-0 text-ink/30 group-hover:text-ink" aria-hidden />

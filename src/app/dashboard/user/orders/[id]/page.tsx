@@ -101,10 +101,10 @@ export default function BuyerOrderDetailsPage({ params }: { params: Promise<{ id
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="font-heading text-xl font-semibold">
+                <h2 className="font-heading text-xl font-semibold break-words">
                   <Link href={`/listings/${order.listingSnapshot.listingId}`} className="hover:text-pine">{order.listingSnapshot.title}</Link>
                 </h2>
-                <p className="mt-1 text-sm text-ink-soft">
+                <p className="mt-1 text-sm break-words text-ink-soft">
                   {conditionLabel(order.listingSnapshot.condition)} · {order.listingSnapshot.location}
                 </p>
                 <p className="mt-1 text-sm text-ink-soft">
@@ -117,7 +117,7 @@ export default function BuyerOrderDetailsPage({ params }: { params: Promise<{ id
                 </div>
               </div>
             </div>
-            <p className="mt-5 text-sm text-ink-soft">
+            <p className="mt-5 text-sm break-words text-ink-soft">
               <span className="font-semibold text-ink">Shipping:</span> {shippingText(order)}
             </p>
             {order.refundRequested ? <p className="mt-2 text-sm font-medium text-rosewood">Refund requested — an admin is reviewing it.</p> : null}
@@ -172,7 +172,7 @@ export default function BuyerOrderDetailsPage({ params }: { params: Promise<{ id
                   <Pencil className="h-4 w-4" aria-hidden /> Edit review
                 </button>
               </div>
-              <p className="mt-3 text-[15px] whitespace-pre-line">{myReview.comment ?? "No comment."}</p>
+              <p className="mt-3 text-[15px] break-words whitespace-pre-line">{myReview.comment ?? "No comment."}</p>
               {editingReview ? <EditReviewModal key={myReview._id} review={myReview} onClose={() => setEditingReview(false)} /> : null}
             </section>
           ) : null}

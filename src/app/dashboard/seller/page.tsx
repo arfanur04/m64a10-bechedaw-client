@@ -103,7 +103,7 @@ export default function SellerOverviewPage() {
                   {a.topListings.map((l) => (
                     <tr key={l._id}>
                       <td className="py-2.5">
-                        <Link href={`/listings/${l._id}`} className="font-medium hover:text-pine">{l.title}</Link>
+                        <Link href={`/listings/${l._id}`} className="font-medium break-words hover:text-pine">{l.title}</Link>
                       </td>
                       <td className="py-2.5">{formatBDT(l.price)}</td>
                       <td className="py-2.5">{l.views}</td>
