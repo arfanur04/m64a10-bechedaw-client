@@ -255,19 +255,21 @@ function AdminUsersContent() {
 											>
 												{expanded === u._id ? "Hide" : "View"}
 											</button>
-											<button
-												type="button"
-												onClick={() =>
-													setBanTarget({
-														id: u._id,
-														name: u.name,
-														banned: u.isBanned,
-													})
-												}
-												className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-semibold text-rosewood ring-1 ring-rosewood/30 hover:bg-rosewood/5"
-											>
-												{u.isBanned ? "Unban" : "Ban"}
-											</button>
+											{u.role !== "admin" ? (
+												<button
+													type="button"
+													onClick={() =>
+														setBanTarget({
+															id: u._id,
+															name: u.name,
+															banned: u.isBanned,
+														})
+													}
+													className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-semibold text-rosewood ring-1 ring-rosewood/30 hover:bg-rosewood/5"
+												>
+													{u.isBanned ? "Unban" : "Ban"}
+												</button>
+											) : null}
 										</span>
 									</td>
 									</tr>
