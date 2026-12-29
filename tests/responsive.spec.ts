@@ -70,7 +70,11 @@ async function gotoNoOverflow(page: Page, url: string, label: string) {
 
 /** Goto + wait for hydration so subsequent clicks hit React handlers. */
 async function gotoSettled(page: Page, url: string) {
+<<<<<<< HEAD
   await gotoMaybeRetryBounce(page, url);
+=======
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+>>>>>>> be0d3383fbf4d6feada38a020f3c5221792a78b3
   await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => undefined);
 }
 
