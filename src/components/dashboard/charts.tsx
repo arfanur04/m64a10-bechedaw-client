@@ -19,7 +19,7 @@ import { formatBDT } from "@/lib/format";
 
 export function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl bg-white p-5 ring-1 ring-line" aria-label={title}>
+    <section className="min-w-0 rounded-2xl bg-white p-5 ring-1 ring-line" aria-label={title}>
       <h2 className="mb-4 font-heading text-lg font-semibold">{title}</h2>
       {children}
     </section>
@@ -29,7 +29,7 @@ export function ChartCard({ title, children }: { title: string; children: React.
 export function MonthlyBarChart({ data, dataKey, label, money = false }: { data: Array<Record<string, string | number>>; dataKey: string; label: string; money?: boolean }) {
   if (!data.length) return <p className="py-8 text-center text-sm text-ink-soft">No data yet — trends appear after your first orders.</p>;
   return (
-    <div className="h-64 w-full">
+    <div className="h-64 w-full min-w-0">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#dde3da" vertical={false} />
@@ -46,7 +46,7 @@ export function MonthlyBarChart({ data, dataKey, label, money = false }: { data:
 export function MonthlyAreaChart({ data, dataKey, label }: { data: Array<Record<string, string | number>>; dataKey: string; label: string }) {
   if (!data.length) return <p className="py-8 text-center text-sm text-ink-soft">No data yet.</p>;
   return (
-    <div className="h-64 w-full">
+    <div className="h-64 w-full min-w-0">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#dde3da" vertical={false} />
@@ -66,7 +66,7 @@ export function StatusPieChart({ data, label }: { data: Array<{ name: string; va
   const rows = data.filter((d) => d.value > 0);
   if (!rows.length) return <p className="py-8 text-center text-sm text-ink-soft">No data yet.</p>;
   return (
-    <div className="h-64 w-full">
+    <div className="h-64 w-full min-w-0">
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
           <Pie data={rows} dataKey="value" nameKey="name" innerRadius={52} outerRadius={82} paddingAngle={2}>
