@@ -17,7 +17,7 @@ interface TableToolbarProps {
 
 export function TableToolbar({ search, onSearch, searchPlaceholder = "Name, email or ID", filterLabel, filterValue, filterOptions, onFilter, children }: TableToolbarProps) {
   return (
-    <div className={children ? "mb-4 grid gap-3 sm:grid-cols-[1fr_220px_auto]" : "mb-4 grid gap-3 sm:grid-cols-[1fr_220px]"}>
+    <div className={children ? "mb-4 grid gap-3 xl:grid-cols-[1fr_220px_auto]" : "mb-4 grid gap-3 xl:grid-cols-[1fr_220px]"}>
       <label className="relative block">
         <span className="sr-only">Search</span>
         <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink/40" aria-hidden />
