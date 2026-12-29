@@ -28,6 +28,16 @@ export default function AdminSellersPage() {
   const [status, setStatus] = useState("");
   const [decision, setDecision] = useState<{ id: string; business: string; value: "approved" | "rejected" | "pending" | "deleted" } | null>(null);
   const [banTarget, setBanTarget] = useState<{ userId: string; name: string; banned: boolean } | null>(null);
+  // Immediate ban state per owner (for instant Ban/Unban UI update); cleared
+  // after the refetch on success, and on error so the row snaps back.
+  const [banDraft, setBanDraft] = useState<Partial<Record<string, boolean>>>({});
+  const clearBanDraft = (id: string) =>
+    setBanDraft((prev) => {
+      if (!(id in prev)) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
   // Immediate status selection per row (for instant UI update); cleared on
   // cancel/error so the control snaps back to the server value.
   const [statusDraft, setStatusDraft] = useState<Partial<Record<string, string>>>({});
@@ -73,8 +83,15 @@ export default function AdminSellersPage() {
   });
   const banMutation = useMutation({
     mutationFn: (v: { id: string; isBanned: boolean }) => banUser(v.id, v.isBanned),
-    onSuccess: (_d, v) => { toast.success(v.isBanned ? "Seller banned" : "Seller unbanned"); invalidate(); },
-    onError: (e) => toast.danger("Could not update ban", { description: apiErrorMessage(e) }),
+    onSuccess: async (_d, v) => {
+      toast.success(v.isBanned ? "Seller banned" : "Seller unbanned");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["admin", "seller-applications"] }),
+        queryClient.invalidateQueries({ queryKey: ["admin", "users"] }),
+      ]);
+      clearBanDraft(v.id);
+    },
+    onError: (e, v) => { clearBanDraft(v.id); toast.danger("Could not update ban", { description: apiErrorMessage(e) }); },
   });
 
   const rows = applications ?? [];
@@ -153,7 +170,7 @@ export default function AdminSellersPage() {
                           <option value="approved">Approved</option>
                           <option value="rejected">Rejected</option>
                         </select>
-                        {owner?.isBanned ? <StatusBadge value="rejected" label="Banned" /> : null}
+                        {(banDraft[a.userId] ?? owner?.isBanned) ? <StatusBadge value="rejected" label="Banned" /> : null}
                       </span>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">{formatDate(a.createdAt)}</td>
@@ -162,10 +179,10 @@ export default function AdminSellersPage() {
                       <span className="flex flex-wrap items-center gap-2">
                         <AppButton size="sm" variant="danger" onPress={() => setDecision({ id: a._id, business: a.businessName, value: "deleted" })}>Delete</AppButton>
                         {a.status === "approved" && owner ? (
-                          owner.isBanned ? (
-                            <AppButton size="sm" variant="secondary" onPress={() => setBanTarget({ userId: a.userId, name: owner.name, banned: true })}>Unban</AppButton>
+                          (banDraft[a.userId] ?? owner.isBanned) ? (
+                            <AppButton size="sm" variant="secondary" isDisabled={banMutation.isPending} onPress={() => setBanTarget({ userId: a.userId, name: owner.name, banned: true })}>Unban</AppButton>
                           ) : (
-                            <AppButton size="sm" variant="danger" onPress={() => setBanTarget({ userId: a.userId, name: owner.name, banned: false })}>Ban</AppButton>
+                            <AppButton size="sm" variant="danger" isDisabled={banMutation.isPending} onPress={() => setBanTarget({ userId: a.userId, name: owner.name, banned: false })}>Ban</AppButton>
                           )
                         ) : null}
                       </span>
@@ -211,7 +228,7 @@ export default function AdminSellersPage() {
         danger={!banTarget?.banned}
         isPending={banMutation.isPending}
         onClose={() => setBanTarget(null)}
-        onConfirm={() => { if (banTarget) banMutation.mutate({ id: banTarget.userId, isBanned: !banTarget.banned }); setBanTarget(null); }}
+        onConfirm={() => { if (banTarget) { setBanDraft((prev) => ({ ...prev, [banTarget.userId]: !banTarget.banned })); banMutation.mutate({ id: banTarget.userId, isBanned: !banTarget.banned }); } setBanTarget(null); }}
       />
     </div>
   );
