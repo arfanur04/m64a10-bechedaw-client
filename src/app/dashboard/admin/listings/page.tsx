@@ -249,7 +249,7 @@ function AdminListingsContent() {
                   </th>
                   <th scope="col" className="px-4 py-3 font-semibold">Status</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Feature</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Decision</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">View</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Remove</th>
                 </tr>
               </thead>
@@ -272,7 +272,29 @@ function AdminListingsContent() {
                         {seller?.email ? <span className="block max-w-[240px] truncate text-sm text-ink-soft" title={seller.email}>{seller.email}</span> : null}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">{formatBDT(l.price)}</td>
-                      <td className="px-4 py-3"><StatusBadge value={l.status} /></td>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        {l.status !== "sold" ? (
+                          <select
+                            aria-label={`Status for ${l.title}`}
+                            value={decisionDraft[l._id] ?? l.status}
+                            disabled={statusMutation.isPending}
+                            onChange={(e) => {
+                              const v = e.target.value as "pending" | "active" | "rejected";
+                              if (v !== l.status) {
+                                setDecisionDraft((prev) => ({ ...prev, [l._id]: v }));
+                                statusMutation.mutate({ id: l._id, status: v });
+                              }
+                            }}
+                            className={cn("h-8 rounded-lg px-2 text-sm font-semibold ring-1", DECISION_TONES[decisionDraft[l._id] ?? l.status] ?? "bg-white text-ink ring-line")}
+                          >
+                            <option value="active">Approve</option>
+                            <option value="pending">Pending</option>
+                            <option value="rejected">Reject</option>
+                          </select>
+                        ) : (
+                          <StatusBadge value={l.status} />
+                        )}
+                      </td>
                       <td className="px-4 py-3">
                         <button
                           type="button"
@@ -284,28 +306,7 @@ function AdminListingsContent() {
                         </button>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span className="flex flex-wrap gap-2">
-                          <button type="button" onClick={() => setViewing(l)} className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-semibold ring-1 ring-line hover:bg-paper">View</button>
-                          {l.status !== "sold" ? (
-                            <select
-                              aria-label={`Decision for ${l.title}`}
-                              value={decisionDraft[l._id] ?? l.status}
-                              disabled={statusMutation.isPending}
-                              onChange={(e) => {
-                                const v = e.target.value as "pending" | "active" | "rejected";
-                                if (v !== l.status) {
-                                  setDecisionDraft((prev) => ({ ...prev, [l._id]: v }));
-                                  statusMutation.mutate({ id: l._id, status: v });
-                                }
-                              }}
-                              className={cn("h-8 rounded-lg px-2 text-sm font-semibold ring-1", DECISION_TONES[decisionDraft[l._id] ?? l.status] ?? "bg-white text-ink ring-line")}
-                            >
-                              <option value="active">Approve</option>
-                              <option value="pending">Pending</option>
-                              <option value="rejected">Reject</option>
-                            </select>
-                          ) : null}
-                        </span>
+                        <button type="button" onClick={() => setViewing(l)} className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-semibold ring-1 ring-line hover:bg-paper">View</button>
                       </td>
                       <td className="px-4 py-3">
                         <button type="button" onClick={() => setToRemove({ id: l._id, title: l.title })} aria-label={`Remove ${l.title}`} className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-rosewood ring-1 ring-rosewood/30 hover:bg-rosewood/5">
