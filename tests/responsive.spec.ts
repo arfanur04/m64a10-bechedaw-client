@@ -45,6 +45,12 @@ async function gotoNoOverflow(page: Page, url: string, label: string) {
   await assertNoOverflow(page, `${label} ${url}`);
 }
 
+/** Goto + wait for hydration so subsequent clicks hit React handlers. */
+async function gotoSettled(page: Page, url: string) {
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => undefined);
+}
+
 const PUBLIC_ROUTES = [
   "/",
   "/listings",
@@ -191,7 +197,7 @@ for (const w of INTERACTION_WIDTHS) {
   test.describe(`navbar logged-out ${w}px`, () => {
     test.use({ viewport: vp });
     test("hamburger below xl, links at xl+", async ({ page }) => {
-      await page.goto("/");
+      await gotoSettled(page, "/");
       if (w < 1280) {
         const burger = page.getByLabel("Open menu");
         await expect(burger).toBeVisible();
@@ -207,7 +213,7 @@ for (const w of INTERACTION_WIDTHS) {
   test.describe(`header menus buyer ${w}px`, () => {
     test.use({ viewport: vp, storageState: state("buyer") });
     test("account menu + notifications panel", async ({ page }) => {
-      await page.goto("/");
+      await gotoSettled(page, "/");
       await page.getByLabel("Account menu").click();
       await expect(page.getByRole("menu").first()).toBeVisible();
       await assertNoOverflow(page, "account menu");
@@ -221,7 +227,7 @@ for (const w of INTERACTION_WIDTHS) {
   test.describe(`assistant ${w}px`, () => {
     test.use({ viewport: vp });
     test("assistant panel opens within viewport", async ({ page }) => {
-      await page.goto("/");
+      await gotoSettled(page, "/");
       await page.getByLabel("Open Bechedaw Assistant").click();
       await expect(page.getByLabel("Bechedaw Assistant")).toBeVisible();
       await assertNoOverflow(page, "assistant");
@@ -231,7 +237,7 @@ for (const w of INTERACTION_WIDTHS) {
   test.describe(`listings filters ${w}px`, () => {
     test.use({ viewport: vp });
     test("filters toggle (mobile) does not overflow", async ({ page }) => {
-      await page.goto("/listings");
+      await gotoSettled(page, "/listings");
       if (w < 1024) {
         await page.getByRole("button", { name: /filters/i }).click();
         await expect(page.locator("#filter-search")).toBeVisible();
@@ -243,7 +249,7 @@ for (const w of INTERACTION_WIDTHS) {
   test.describe(`admin expanded rows ${w}px`, () => {
     test.use({ viewport: vp, storageState: state("admin") });
     test("expanded user panel readable within screen width", async ({ page }) => {
-      await page.goto("/dashboard/admin/users");
+      await gotoSettled(page, "/dashboard/admin/users");
       await page.getByRole("button", { name: "View" }).first().click();
       const panel = page.locator('td[colspan="6"] > div').first();
       await expect(panel).toBeVisible();
@@ -251,7 +257,7 @@ for (const w of INTERACTION_WIDTHS) {
       await assertNoOverflow(page, "expanded user");
     });
     test("expanded order panel readable within screen width", async ({ page }) => {
-      await page.goto("/dashboard/admin/orders");
+      await gotoSettled(page, "/dashboard/admin/orders");
       await page.getByRole("button", { name: "View" }).first().click();
       const panel = page.locator('td[colspan="7"] > div').first();
       await expect(panel).toBeVisible();
@@ -263,7 +269,7 @@ for (const w of INTERACTION_WIDTHS) {
   test.describe(`admin modals ${w}px`, () => {
     test.use({ viewport: vp, storageState: state("admin") });
     test("listing detail modal", async ({ page }) => {
-      await page.goto("/dashboard/admin/listings");
+      await gotoSettled(page, "/dashboard/admin/listings");
       await page.getByRole("button", { name: /iPhone 12 Pro/ }).first().click();
       const dialog = page.getByRole("dialog").first();
       await expect(dialog).toBeVisible();
@@ -271,7 +277,7 @@ for (const w of INTERACTION_WIDTHS) {
       await assertNoOverflow(page, "listing modal");
     });
     test("refund confirm dialog", async ({ page }) => {
-      await page.goto("/dashboard/admin/orders");
+      await gotoSettled(page, "/dashboard/admin/orders");
       await page.getByRole("button", { name: "Refund" }).first().click();
       await expect(page.getByText("Refund this order?")).toBeVisible();
       await assertNoOverflow(page, "refund dialog");
@@ -282,7 +288,7 @@ for (const w of INTERACTION_WIDTHS) {
   test.describe(`buyer modals + toolbar ${w}px`, () => {
     test.use({ viewport: vp, storageState: state("buyer") });
     test("edit review modal", async ({ page }) => {
-      await page.goto("/dashboard/user/reviews");
+      await gotoSettled(page, "/dashboard/user/reviews");
       await page.getByRole("button", { name: /Edit/ }).first().click();
       await expect(page.getByRole("dialog").first()).toBeVisible();
       await assertNoOverflow(page, "edit review modal");
@@ -293,7 +299,7 @@ for (const w of INTERACTION_WIDTHS) {
   test.describe(`table toolbar ${w}px`, () => {
     test.use({ viewport: vp, storageState: state("admin") });
     test("search full-width row below xl", async ({ page }) => {
-      await page.goto("/dashboard/admin/orders");
+      await gotoSettled(page, "/dashboard/admin/orders");
       const input = page.locator('input[type="search"]').first();
       await expect(input).toBeVisible();
       if (w < 1280) {

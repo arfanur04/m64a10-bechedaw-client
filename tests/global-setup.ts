@@ -35,12 +35,18 @@ export default async function globalSetup() {
   try {
     for (const key of ["admin", "buyer", "pendingSeller", "seller"] as const) {
       const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
-      const page = await ctx.newPage();
-      await page.goto(`${baseURL}/login`);
-      await page.fill("#login-email", accounts[key].email);
-      await page.fill("#login-password", accounts.password);
-      await page.locator("form").getByRole("button", { name: "Log in" }).click();
-      await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 30_000 });
+      // Sign in through the auth API (captures the session cookie into the
+      // context) — faster and sturdier than driving the login form.
+      let ok = false;
+      for (let attempt = 1; attempt <= 5 && !ok; attempt++) {
+        const res = await ctx.request.post(`${baseURL}/api/auth/sign-in/email`, {
+          data: { email: accounts[key].email, password: accounts.password },
+          headers: { origin: baseURL },
+        });
+        ok = res.ok();
+        if (!ok && attempt < 5) await new Promise((r) => setTimeout(r, 1500 * attempt));
+        if (!ok && attempt === 5) throw new Error(`sign-in failed for ${key}: HTTP ${res.status()}`);
+      }
       await ctx.storageState({ path: join(here, ".auth", `${key}.json`) });
       await ctx.close();
     }
