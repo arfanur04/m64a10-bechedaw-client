@@ -51,14 +51,26 @@ async function assertNoOverflow(page: Page, label: string) {
   expect(dims.scrollWidth, `${label}: scrollWidth ${dims.scrollWidth} > viewport ${dims.innerWidth}`).toBeLessThanOrEqual(dims.innerWidth);
 }
 
-async function gotoNoOverflow(page: Page, url: string, label: string) {
+async function gotoMaybeRetryBounce(page: Page, url: string) {
   await page.goto(url, { waitUntil: "domcontentloaded" });
+  // Under parallel load the auth endpoints can transiently fail a session
+  // lookup and bounce a dashboard page to /login; retry once. The bounce
+  // is a client-side redirect, so give it a moment to happen.
+  if (url.startsWith("/dashboard")) await page.waitForTimeout(1200);
+  if (url.startsWith("/dashboard") && page.url().includes("/login")) {
+    await page.waitForTimeout(1500);
+    await page.goto(url, { waitUntil: "domcontentloaded" });
+  }
+}
+
+async function gotoNoOverflow(page: Page, url: string, label: string) {
+  await gotoMaybeRetryBounce(page, url);
   await assertNoOverflow(page, `${label} ${url}`);
 }
 
 /** Goto + wait for hydration so subsequent clicks hit React handlers. */
 async function gotoSettled(page: Page, url: string) {
-  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await gotoMaybeRetryBounce(page, url);
   await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => undefined);
 }
 
@@ -292,7 +304,7 @@ for (const w of INTERACTION_WIDTHS) {
       await page.getByRole("button", { name: "Refund" }).first().click();
       await expect(page.getByText("Refund this order?")).toBeVisible();
       await assertNoOverflow(page, "refund dialog");
-      await page.getByRole("button", { name: "Cancel" }).click();
+      await page.getByRole("button", { name: "Keep it" }).click();
     });
   });
 

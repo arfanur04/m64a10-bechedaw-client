@@ -157,7 +157,7 @@ function AdminOrdersContent() {
                       <td className="px-4 py-3">{o.refundRequested ? <StatusBadge value="rejected" label="Refund requested" /> : "—"}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span className="flex flex-wrap gap-2">
-                          <button type="button" onClick={() => setExpanded(expanded === o._id ? null : o._id)} className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-semibold ring-1 ring-line hover:bg-paper">
+                          <button type="button" onClick={(e) => { const opening = expanded !== o._id; setExpanded(opening ? o._id : null); if (opening) e.currentTarget.closest<HTMLElement>(".overflow-x-auto")?.scrollTo({ left: 0 }); }} className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-semibold ring-1 ring-line hover:bg-paper">
                             {expanded === o._id ? "Hide" : "View"}
                           </button>
                           {o.paymentStatus === "paid" ? (
@@ -172,16 +172,16 @@ function AdminOrdersContent() {
                       <tr className="bg-paper">
                         <td colSpan={7} className="px-4 py-4">
                           {shown ? (
-                            <div className="grid gap-3 text-sm sm:grid-cols-3">
-                              <p><span className="font-semibold">Buyer:</span> {partyLabel(shown.buyerId)}</p>
-                              <p><span className="font-semibold">Seller:</span> {partyLabel(shown.sellerId)}</p>
-                              <p><span className="font-semibold">Placed:</span> {formatDate(shown.createdAt)}</p>
-                              <p><span className="font-semibold">Item:</span> {shown.listingSnapshot.title} ({formatBDT(shown.listingSnapshot.price)}){shown.listingSnapshot.condition ? ` · ${shown.listingSnapshot.condition}` : ""}{shown.listingSnapshot.location ? ` · ${shown.listingSnapshot.location}` : ""}</p>
-                              <p><span className="font-semibold">Amount:</span> {formatBDT(shown.amount)}</p>
-                              <p><span className="font-semibold">Payment:</span> {shown.paymentStatus}{shown.payment ? ` · ${shown.payment.method} · ${shown.payment.transactionId}` : ""}</p>
-                              <p><span className="font-semibold">Shipping:</span> {shippingText(shown)}</p>
-                              <p><span className="font-semibold">Refund:</span> {shown.refundRequested ? (shown.refundReason ?? "Requested") : "—"}</p>
-                              <p><span className="font-semibold">Timeline:</span> {shown.statusHistory.map((h) => `${h.status} (${formatDate(h.changedAt)})`).join(" → ") || shown.status}</p>
+                            <div className="grid w-[calc(100vw-4rem)] max-w-full grid-cols-1 gap-3 text-sm sm:grid-cols-3 sm:w-[calc(100vw-5rem)] lg:w-[calc(100vw-21.25rem)]">
+                              <p className="min-w-0 break-words"><span className="font-semibold">Buyer:</span> {partyLabel(shown.buyerId)}</p>
+                              <p className="min-w-0 break-words"><span className="font-semibold">Seller:</span> {partyLabel(shown.sellerId)}</p>
+                              <p className="min-w-0 break-words"><span className="font-semibold">Placed:</span> {formatDate(shown.createdAt)}</p>
+                              <p className="min-w-0 break-words"><span className="font-semibold">Item:</span> {shown.listingSnapshot.title} ({formatBDT(shown.listingSnapshot.price)}){shown.listingSnapshot.condition ? ` · ${shown.listingSnapshot.condition}` : ""}{shown.listingSnapshot.location ? ` · ${shown.listingSnapshot.location}` : ""}</p>
+                              <p className="min-w-0 break-words"><span className="font-semibold">Amount:</span> {formatBDT(shown.amount)}</p>
+                              <p className="min-w-0 break-words"><span className="font-semibold">Payment:</span> {shown.paymentStatus}{shown.payment ? ` · ${shown.payment.method} · ${shown.payment.transactionId}` : ""}</p>
+                              <p className="min-w-0 break-words"><span className="font-semibold">Shipping:</span> {shippingText(shown)}</p>
+                              <p className="min-w-0 break-words"><span className="font-semibold">Refund:</span> {shown.refundRequested ? (shown.refundReason ?? "Requested") : "—"}</p>
+                              <p className="min-w-0 break-words"><span className="font-semibold">Timeline:</span> {shown.statusHistory.map((h) => `${h.status} (${formatDate(h.changedAt)})`).join(" → ") || shown.status}</p>
                             </div>
                           ) : (
                             <p className="text-sm text-ink-soft">Loading order details…</p>

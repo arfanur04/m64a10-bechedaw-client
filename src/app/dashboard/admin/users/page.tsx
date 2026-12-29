@@ -228,7 +228,14 @@ function AdminUsersContent() {
 										<span className="flex flex-wrap gap-2">
 											<button
 												type="button"
-												onClick={() => setExpanded(expanded === u._id ? null : u._id)}
+												onClick={(e) => {
+													const opening = expanded !== u._id;
+													setExpanded(opening ? u._id : null);
+													// The detail panel renders at the left edge of the wide
+													// table; reset the sideways scroll so it is readable
+													// on phones without scrolling the table.
+													if (opening) e.currentTarget.closest<HTMLElement>(".overflow-x-auto")?.scrollTo({ left: 0 });
+												}}
 												className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-semibold ring-1 ring-line hover:bg-paper"
 											>
 												{expanded === u._id ? "Hide" : "View"}
@@ -253,28 +260,28 @@ function AdminUsersContent() {
 										<tr className="bg-paper">
 											<td colSpan={6} className="px-4 py-4">
 												{detail && expanded === detail.user._id ? (
-													<div className="grid gap-5 text-sm lg:grid-cols-[280px_1fr]">
-														<div>
+													<div className="grid w-[calc(100vw-4rem)] max-w-full grid-cols-1 gap-5 text-sm sm:w-[calc(100vw-5rem)] lg:grid-cols-[280px_1fr] lg:w-[calc(100vw-21.25rem)]">
+														<div className="min-w-0">
 															<p className="font-heading font-semibold">Profile</p>
 															<dl className="mt-2 space-y-1.5 text-ink-soft">
-																<div><dt className="inline font-semibold text-ink">Name: </dt><dd className="inline">{detail.user.name}</dd></div>
-																<div><dt className="inline font-semibold text-ink">Email: </dt><dd className="inline">{detail.user.email}</dd></div>
+																<div><dt className="inline font-semibold text-ink">Name: </dt><dd className="inline break-all">{detail.user.name}</dd></div>
+																<div><dt className="inline font-semibold text-ink">Email: </dt><dd className="inline break-all">{detail.user.email}</dd></div>
 																<div><dt className="inline font-semibold text-ink">Phone: </dt><dd className="inline">{detail.user.phone ?? "—"}</dd></div>
-																<div><dt className="inline font-semibold text-ink">Address: </dt><dd className="inline">{detail.user.address ?? "—"}</dd></div>
-																<div><dt className="inline font-semibold text-ink">Business: </dt><dd className="inline">{detail.user.businessName ?? "—"}{detail.user.businessDescription ? " · " + detail.user.businessDescription : ""}</dd></div>
+																<div><dt className="inline font-semibold text-ink">Address: </dt><dd className="inline break-words">{detail.user.address ?? "—"}</dd></div>
+																<div><dt className="inline font-semibold text-ink">Business: </dt><dd className="inline break-words">{detail.user.businessName ?? "—"}{detail.user.businessDescription ? " · " + detail.user.businessDescription : ""}</dd></div>
 																<div><dt className="inline font-semibold text-ink">Role: </dt><dd className="inline capitalize">{detail.user.role} · Seller: {detail.user.sellerStatus}</dd></div>
 																<div><dt className="inline font-semibold text-ink">Access: </dt><dd className="inline">{detail.user.isBanned ? "Banned" : "Active"}</dd></div>
 																<div><dt className="inline font-semibold text-ink">Joined: </dt><dd className="inline">{formatDate(detail.user.createdAt)}</dd></div>
 																<div><dt className="inline font-semibold text-ink">Wishlist: </dt><dd className="inline">{detail.user.wishlist?.length ?? 0} items</dd></div>
 															</dl>
 														</div>
-														<div className="grid gap-4 sm:grid-cols-2">
-															<div>
+														<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+															<div className="min-w-0">
 																<p className="font-heading font-semibold">Purchases ({detail.purchases.length})</p>
 																{detail.purchases.length ? (
 																	<ul className="mt-2 space-y-2">
 																		{detail.purchases.map((o) => (
-																			<li key={o._id}>
+																			<li key={o._id} className="break-words">
 																				<span className="font-medium">{shortOrderId(o._id)}</span> {o.listingSnapshot.title} · {formatBDT(o.amount)} <StatusBadge value={o.paymentStatus} /> <StatusBadge value={o.status} /> <span className="text-ink-soft">{formatDate(o.createdAt)}</span>
 																			</li>
 																		))}
@@ -283,12 +290,12 @@ function AdminUsersContent() {
 																	<p className="mt-2 text-ink-soft">No purchases</p>
 																)}
 															</div>
-															<div>
+															<div className="min-w-0">
 																<p className="font-heading font-semibold">Sales ({detail.sales.length})</p>
 																{detail.sales.length ? (
 																	<ul className="mt-2 space-y-2">
 																		{detail.sales.map((o) => (
-																			<li key={o._id}>
+																			<li key={o._id} className="break-words">
 																				<span className="font-medium">{shortOrderId(o._id)}</span> {o.listingSnapshot.title} · {formatBDT(o.amount)} <StatusBadge value={o.paymentStatus} /> <StatusBadge value={o.status} /> <span className="text-ink-soft">{formatDate(o.createdAt)}</span>
 																			</li>
 																		))}

@@ -49,7 +49,7 @@ function ListingDetailModal({ listing, onClose }: { listing: Listing; onClose: (
         <Modal.Container size="lg">
           <Modal.Dialog>
             <Modal.Header>
-              <Modal.Heading>{listing.title}</Modal.Heading>
+              <Modal.Heading className="break-words">{listing.title}</Modal.Heading>
             </Modal.Header>
             <Modal.Body>
               <div className="max-h-[75vh] space-y-4 overflow-y-auto pr-1">
@@ -73,12 +73,12 @@ function ListingDetailModal({ listing, onClose }: { listing: Listing; onClose: (
                     ))}
                   </div>
                 ) : null}
-                <p className="text-[15px] whitespace-pre-line">{listing.description}</p>
+                <p className="text-[15px] break-words whitespace-pre-line">{listing.description}</p>
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[15px] sm:grid-cols-3">
                   {details.map(([label, value]) => (
-                    <div key={label}>
+                    <div key={label} className="min-w-0">
                       <dt className="text-ink-soft">{label}</dt>
-                      <dd className="font-medium">{value}</dd>
+                      <dd className="font-medium break-words">{value}</dd>
                     </div>
                   ))}
                   <div>
