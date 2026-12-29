@@ -93,21 +93,21 @@ export default function SellerOverviewPage() {
               <table className="w-full min-w-[420px] text-left text-[15px]">
                 <thead>
                   <tr className="border-b border-line text-sm text-ink-soft">
-                    <th scope="col" className="py-2 font-semibold">Title</th>
-                    <th scope="col" className="py-2 font-semibold">Price</th>
-                    <th scope="col" className="py-2 font-semibold">Views</th>
-                    <th scope="col" className="py-2 font-semibold">Status</th>
+                    <th scope="col" className="px-4 py-2 font-semibold">Title</th>
+                    <th scope="col" className="px-4 py-2 font-semibold">Price</th>
+                    <th scope="col" className="px-4 py-2 font-semibold">Views</th>
+                    <th scope="col" className="px-4 py-2 font-semibold">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
                   {a.topListings.map((l) => (
                     <tr key={l._id}>
-                      <td className="py-2.5">
-                        <Link href={`/listings/${l._id}`} className="font-medium break-words hover:text-pine">{l.title}</Link>
+                      <td className="max-w-[220px] px-4 py-2.5">
+                        <Link href={`/listings/${l._id}`} className="font-medium break-words line-clamp-2 hover:text-pine" title={l.title}>{l.title}</Link>
                       </td>
-                      <td className="py-2.5">{formatBDT(l.price)}</td>
-                      <td className="py-2.5">{l.views}</td>
-                      <td className="py-2.5 capitalize">{l.status}</td>
+                      <td className="px-4 py-2.5 whitespace-nowrap">{formatBDT(l.price)}</td>
+                      <td className="px-4 py-2.5 whitespace-nowrap">{l.views}</td>
+                      <td className="px-4 py-2.5 whitespace-nowrap capitalize">{l.status}</td>
                     </tr>
                   ))}
                 </tbody>
