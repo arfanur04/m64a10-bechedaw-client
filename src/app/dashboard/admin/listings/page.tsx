@@ -21,6 +21,12 @@ import { AppButton } from "@/components/ui/button";
 import { inputClass } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
 
+const DECISION_TONES: Record<string, string> = {
+  active: "bg-pine/10 text-pine ring-pine/30",
+  pending: "bg-marigold/20 text-ink ring-marigold/50",
+  rejected: "bg-rosewood/10 text-rosewood ring-rosewood/30",
+};
+
 /**
  * Admin-only listing detail. The public listing page only serves active
  * listings, so pending/rejected records are reviewed here instead — the
@@ -138,7 +144,7 @@ function AdminListingsContent() {
   };
 
   const statusMutation = useMutation({
-    mutationFn: (v: { id: string; status: "active" | "rejected" }) => setListingStatus(v.id, v.status),
+    mutationFn: (v: { id: string; status: "pending" | "active" | "rejected" }) => setListingStatus(v.id, v.status),
     onSuccess: () => { toast.success("Listing updated"); invalidate(); },
     onError: (e) => toast.danger("Could not update listing", { description: apiErrorMessage(e) }),
   });
@@ -239,13 +245,21 @@ function AdminListingsContent() {
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span className="flex flex-wrap gap-2">
                           <button type="button" onClick={() => setViewing(l)} className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-semibold ring-1 ring-line hover:bg-paper">View</button>
-                          {l.status === "pending" ? (
-                            <>
-                              <button type="button" onClick={() => statusMutation.mutate({ id: l._id, status: "active" })} className="inline-flex h-8 items-center rounded-lg bg-marigold px-3 text-sm font-semibold text-ink hover:bg-marigold-dark">Approve</button>
-                              <button type="button" onClick={() => statusMutation.mutate({ id: l._id, status: "rejected" })} className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-semibold text-rosewood ring-1 ring-rosewood/30 hover:bg-rosewood/5">Reject</button>
-                            </>
-                          ) : l.status === "active" ? (
-                            <button type="button" onClick={() => statusMutation.mutate({ id: l._id, status: "rejected" })} className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-semibold text-rosewood ring-1 ring-rosewood/30 hover:bg-rosewood/5">Reject</button>
+                          {l.status !== "sold" ? (
+                            <select
+                              aria-label={`Decision for ${l.title}`}
+                              value={l.status}
+                              disabled={statusMutation.isPending}
+                              onChange={(e) => {
+                                const v = e.target.value as "pending" | "active" | "rejected";
+                                if (v !== l.status) statusMutation.mutate({ id: l._id, status: v });
+                              }}
+                              className={cn("h-8 rounded-lg px-2 text-sm font-semibold ring-1", DECISION_TONES[l.status] ?? "bg-white text-ink ring-line")}
+                            >
+                              <option value="active">Approve</option>
+                              <option value="pending">Pending</option>
+                              <option value="rejected">Reject</option>
+                            </select>
                           ) : null}
                         </span>
                       </td>
