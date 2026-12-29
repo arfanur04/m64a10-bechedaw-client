@@ -267,7 +267,10 @@ function AdminListingsContent() {
                           <button type="button" onClick={() => setViewing(l)} className="font-medium break-words line-clamp-2 hover:text-pine" title={l.title}>{l.title}</button>
                         )}
                       </td>
-                      <td className="px-4 py-3">{seller?.businessName ?? seller?.name ?? (typeof l.sellerId === "string" ? l.sellerId.slice(-8) : "Seller")}</td>
+                      <td className="px-4 py-3">
+                        <span className="block break-words">{seller?.businessName ?? seller?.name ?? (typeof l.sellerId === "string" ? l.sellerId.slice(-8) : "Seller")}</span>
+                        {seller?.email ? <span className="block max-w-[240px] truncate text-sm text-ink-soft" title={seller.email}>{seller.email}</span> : null}
+                      </td>
                       <td className="px-4 py-3 whitespace-nowrap">{formatBDT(l.price)}</td>
                       <td className="px-4 py-3"><StatusBadge value={l.status} /></td>
                       <td className="px-4 py-3">
