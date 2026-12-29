@@ -1,0 +1,19 @@
+{
+  "password": "Testpass1",
+  "admin": {
+    "email": "admin@test.local",
+    "name": "Test Admin"
+  },
+  "buyer": {
+    "email": "alexandra.verylongnamefortestingresponsivebehavior@averyverylongdomainnamefortesting.example.com",
+    "name": "Alexandra Maximiliana Featherstonehaugh-Willoughby Testbuyer"
+  },
+  "pendingSeller": {
+    "email": "pending-seller@test.local",
+    "name": "Pending Seller"
+  },
+  "seller": {
+    "email": "seller@test.local",
+    "name": "Test Seller"
+  }
+}
