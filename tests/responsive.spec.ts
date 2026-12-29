@@ -240,8 +240,9 @@ for (const w of INTERACTION_WIDTHS) {
       await page.getByLabel("Account menu").click();
       await expect(page.getByRole("menu").first()).toBeVisible();
       await assertNoOverflow(page, "account menu");
-      await page.keyboard.press("Escape");
-      await page.getByLabel(/Notifications/).click();
+      await page.getByLabel("Account menu").click();
+      await expect(page.getByRole("menu").first()).toBeHidden();
+      await page.getByLabel(/notifications/i).click();
       await expect(page.getByText("Open dashboard")).toBeVisible();
       await assertNoOverflow(page, "notifications");
     });
