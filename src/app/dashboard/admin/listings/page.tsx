@@ -4,7 +4,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Star, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Star, Trash2 } from "lucide-react";
 import { Modal, toast } from "@heroui/react";
 import { useAdminListings } from "@/features/admin/hooks";
 import { adminDeleteListing, setListingFeatured, setListingStatus } from "@/features/admin/api";
@@ -208,7 +208,23 @@ function AdminListingsContent() {
                 <tr className="border-b border-line text-sm text-ink-soft">
                   <th scope="col" className="px-4 py-3 font-semibold">Title</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Seller</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Price</th>
+                  <th scope="col" className="px-4 py-3 font-semibold" aria-sort={sort === "price_asc" ? "ascending" : sort === "price_desc" ? "descending" : undefined}>
+                    <button
+                      type="button"
+                      onClick={() => { setSort(sort === "price_asc" ? "price_desc" : "price_asc"); setPage(1); }}
+                      className="inline-flex items-center gap-1 hover:text-ink"
+                      aria-label="Sort by price"
+                    >
+                      Price
+                      {sort === "price_asc" ? (
+                        <ArrowUp className="h-3.5 w-3.5" aria-hidden />
+                      ) : sort === "price_desc" ? (
+                        <ArrowDown className="h-3.5 w-3.5" aria-hidden />
+                      ) : (
+                        <ArrowUpDown className="h-3.5 w-3.5 opacity-50" aria-hidden />
+                      )}
+                    </button>
+                  </th>
                   <th scope="col" className="px-4 py-3 font-semibold">Status</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Feature</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Decision</th>
