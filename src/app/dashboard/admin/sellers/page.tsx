@@ -28,6 +28,16 @@ export default function AdminSellersPage() {
   const [status, setStatus] = useState("");
   const [decision, setDecision] = useState<{ id: string; business: string; value: "approved" | "rejected" | "pending" | "deleted" } | null>(null);
   const [banTarget, setBanTarget] = useState<{ userId: string; name: string; banned: boolean } | null>(null);
+  // Immediate status selection per row (for instant UI update); cleared on
+  // cancel/error so the control snaps back to the server value.
+  const [statusDraft, setStatusDraft] = useState<Partial<Record<string, string>>>({});
+  const clearStatusDraft = (id: string) =>
+    setStatusDraft((prev) => {
+      if (!(id in prev)) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
 
   const { data: applications, isLoading, isError, refetch } = useSellerApplications({ search: search || undefined, status: status || undefined });
   const usersQuery = useAdminUsers({ page: 1, limit: 100 });
@@ -39,12 +49,18 @@ export default function AdminSellersPage() {
 
   const reviewMutation = useMutation({
     mutationFn: (v: { id: string; decision: "approved" | "rejected" | "pending" }) => reviewSellerApplication(v.id, v.decision),
-    onSuccess: (_d, v) => {
+    onSuccess: async (_d, v) => {
       toast.success(v.decision === "approved" ? "Seller approved" : v.decision === "rejected" ? "Application rejected" : "Application reopened");
-      queryClient.invalidateQueries({ queryKey: ["admin", "seller-applications"] });
-      queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["admin", "seller-applications"] }),
+        queryClient.invalidateQueries({ queryKey: ["admin", "users"] }),
+      ]);
+      clearStatusDraft(v.id);
     },
-    onError: (e) => toast.danger("Could not review application", { description: apiErrorMessage(e) }),
+    onError: (e, v) => {
+      clearStatusDraft(v.id);
+      toast.danger("Could not review application", { description: apiErrorMessage(e) });
+    },
   });
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["admin", "seller-applications"] });
@@ -64,10 +80,11 @@ export default function AdminSellersPage() {
   const rows = applications ?? [];
 
   // Confirm before access-removing changes (approved -> anything else) and before
-  // any move to Rejected. The select is controlled by server data, so a cancelled
-  // or failed change snaps back to the old value automatically.
+  // any move to Rejected. The draft updates the select instantly; cancelling the
+  // confirmation or a failed request clears it, snapping back to the server value.
   const onStatusChange = (a: { _id: string; businessName: string; status: string }, next: string) => {
     if (next === a.status) return;
+    setStatusDraft((prev) => ({ ...prev, [a._id]: next }));
     const value = next as "approved" | "rejected" | "pending";
     const removesAccess = a.status === "approved" && next !== "approved";
     if (next === "rejected" || removesAccess) {
@@ -126,10 +143,10 @@ export default function AdminSellersPage() {
                     <td className="px-4 py-3">
                       <span className="flex flex-wrap items-center gap-2">
                         <select
-                          value={a.status}
+                          value={statusDraft[a._id] ?? a.status}
                           disabled={reviewMutation.isPending}
                           onChange={(e) => onStatusChange(a, e.target.value)}
-                          className={cn("h-9 rounded-lg px-2 text-base font-semibold ring-1 sm:text-[15px]", STATUS_TONES[a.status] ?? "bg-white text-ink ring-line")}
+                          className={cn("h-9 rounded-lg px-2 text-base font-semibold ring-1 sm:text-[15px]", STATUS_TONES[statusDraft[a._id] ?? a.status] ?? "bg-white text-ink ring-line")}
                           aria-label={`Status for ${a.businessName}`}
                         >
                           <option value="pending">Pending</option>
@@ -178,7 +195,7 @@ export default function AdminSellersPage() {
         confirmLabel={decision?.value === "approved" ? "Approve seller" : decision?.value === "rejected" ? "Reject application" : decision?.value === "pending" ? "Reopen application" : "Delete application"}
         danger={decision?.value !== "approved"}
         isPending={decision?.value === "deleted" ? deleteMutation.isPending : reviewMutation.isPending}
-        onClose={() => setDecision(null)}
+        onClose={() => { if (decision) clearStatusDraft(decision.id); setDecision(null); }}
         onConfirm={() => {
           if (!decision) return;
           if (decision.value === "deleted") deleteMutation.mutate(decision.id);
