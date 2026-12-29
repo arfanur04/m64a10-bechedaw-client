@@ -118,9 +118,9 @@ export default function AdminSellersPage() {
                 const owner = owners.get(a.userId);
                 return (
                   <tr key={a._id}>
-                    <td className="px-4 py-3">
+                    <td className="max-w-[240px] px-4 py-3">
                       <span className="block font-medium break-words">{a.businessName}</span>
-                      {a.businessDescription ? <span className="block text-sm text-ink-soft">{a.businessDescription}</span> : null}
+                      {a.businessDescription ? <span className="mt-0.5 block text-sm break-words text-ink-soft line-clamp-2" title={a.businessDescription}>{a.businessDescription}</span> : null}
                     </td>
                     <td className="px-4 py-3">{owner ? <><span className="block">{owner.name}</span><span className="block max-w-[240px] truncate text-sm text-ink-soft" title={owner.email}>{owner.email}</span></> : a.userId.slice(-8)}</td>
                     <td className="px-4 py-3">
