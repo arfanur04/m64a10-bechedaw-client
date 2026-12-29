@@ -275,7 +275,7 @@ function AdminUsersContent() {
 										<tr className="bg-paper">
 											<td colSpan={6} className="px-4 py-4">
 												{detail && expanded === detail.user._id ? (
-													<div className="grid w-[calc(100vw-4rem)] max-w-full grid-cols-1 gap-5 text-sm sm:w-[calc(100vw-5rem)] lg:grid-cols-[280px_1fr] lg:w-[calc(100vw-21.25rem)]">
+													<div className="grid max-w-[min(100%,calc(100vw-4rem))] grid-cols-1 gap-5 text-sm sm:max-w-[min(100%,calc(100vw-5rem))] lg:grid-cols-[280px_1fr] lg:max-w-[min(100%,calc(100vw-21.25rem))]">
 														<div className="min-w-0">
 															<p className="font-heading font-semibold">Profile</p>
 															<dl className="mt-2 space-y-1.5 text-ink-soft">
