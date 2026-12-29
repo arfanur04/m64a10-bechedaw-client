@@ -134,19 +134,41 @@ function AdminListingsContent() {
   };
   const [toRemove, setToRemove] = useState<{ id: string; title: string } | null>(null);
   const [viewing, setViewing] = useState<Listing | null>(null);
+  // Immediate decision selection per row (for instant UI update); cleared
+  // after the refetch on success, and on error so the select snaps back.
+  const [decisionDraft, setDecisionDraft] = useState<Partial<Record<string, "pending" | "active" | "rejected">>>({});
 
   const { data, isLoading, isError, refetch } = useAdminListings({ search: search || undefined, status: status || undefined, sellerId: sellerId || undefined, sort, page, limit: 12 });
-  const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: ["admin", "listings"] });
-    // Public listing queries (browse/detail/featured) must not keep serving
-    // the pre-decision status from cache either.
-    void queryClient.invalidateQueries({ queryKey: ["listings"] });
+  const invalidate = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["admin", "listings"] }),
+      // Public listing queries (browse/detail/featured) must not keep serving
+      // the pre-decision status from cache either.
+      queryClient.invalidateQueries({ queryKey: ["listings"] }),
+    ]);
   };
 
   const statusMutation = useMutation({
     mutationFn: (v: { id: string; status: "pending" | "active" | "rejected" }) => setListingStatus(v.id, v.status),
-    onSuccess: () => { toast.success("Listing updated"); invalidate(); },
-    onError: (e) => toast.danger("Could not update listing", { description: apiErrorMessage(e) }),
+    onSuccess: async (_d, v) => {
+      toast.success("Listing updated");
+      await invalidate();
+      setDecisionDraft((prev) => {
+        if (!(v.id in prev)) return prev;
+        const next = { ...prev };
+        delete next[v.id];
+        return next;
+      });
+    },
+    onError: (e, v) => {
+      setDecisionDraft((prev) => {
+        if (!(v.id in prev)) return prev;
+        const next = { ...prev };
+        delete next[v.id];
+        return next;
+      });
+      toast.danger("Could not update listing", { description: apiErrorMessage(e) });
+    },
   });
   const featuredMutation = useMutation({
     mutationFn: (v: { id: string; featured: boolean }) => setListingFeatured(v.id, v.featured),
@@ -264,13 +286,16 @@ function AdminListingsContent() {
                           {l.status !== "sold" ? (
                             <select
                               aria-label={`Decision for ${l.title}`}
-                              value={l.status}
+                              value={decisionDraft[l._id] ?? l.status}
                               disabled={statusMutation.isPending}
                               onChange={(e) => {
                                 const v = e.target.value as "pending" | "active" | "rejected";
-                                if (v !== l.status) statusMutation.mutate({ id: l._id, status: v });
+                                if (v !== l.status) {
+                                  setDecisionDraft((prev) => ({ ...prev, [l._id]: v }));
+                                  statusMutation.mutate({ id: l._id, status: v });
+                                }
                               }}
-                              className={cn("h-8 rounded-lg px-2 text-sm font-semibold ring-1", DECISION_TONES[l.status] ?? "bg-white text-ink ring-line")}
+                              className={cn("h-8 rounded-lg px-2 text-sm font-semibold ring-1", DECISION_TONES[decisionDraft[l._id] ?? l.status] ?? "bg-white text-ink ring-line")}
                             >
                               <option value="active">Approve</option>
                               <option value="pending">Pending</option>
