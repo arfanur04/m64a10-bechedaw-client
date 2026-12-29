@@ -122,7 +122,7 @@ export default function AdminSellersPage() {
                           value={a.status}
                           disabled={reviewMutation.isPending}
                           onChange={(e) => onStatusChange(a, e.target.value)}
-                          className="h-9 rounded-lg border border-line bg-white px-2 text-sm"
+                          className="h-9 rounded-lg border border-line bg-white px-2 text-base sm:text-[15px]"
                           aria-label={`Status for ${a.businessName}`}
                         >
                           <option value="pending">Pending</option>

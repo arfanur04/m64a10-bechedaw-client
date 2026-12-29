@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 
 export const inputClass =
-  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink/35 outline-none transition focus:border-marigold focus:ring-2 focus:ring-marigold/40 disabled:bg-paper disabled:text-ink/40";
+  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-ink/35 outline-none transition focus:border-marigold focus:ring-2 focus:ring-marigold/40 disabled:bg-paper disabled:text-ink/40 sm:text-[15px]";
 
 interface FieldProps {
   label: string;

@@ -154,7 +154,7 @@ export function Navbar() {
 							value={query}
 							onChange={(e) => setQuery(e.target.value)}
 							placeholder="Search phones, tables, bikes"
-							className="h-10 w-full rounded-full border border-line bg-paper pr-3 pl-9 text-sm outline-none focus:border-marigold focus:ring-2 focus:ring-marigold/40"
+							className="h-10 w-full rounded-full border border-line bg-paper pr-3 pl-9 text-base outline-none focus:border-marigold focus:ring-2 focus:ring-marigold/40 sm:text-[15px]"
 						/>
 					</label>
 				</form>
@@ -305,7 +305,7 @@ export function Navbar() {
 								value={query}
 								onChange={(e) => setQuery(e.target.value)}
 								placeholder="Search phones, tables, bikes"
-								className="h-11 w-full rounded-xl border border-line bg-paper pr-3 pl-9 outline-none focus:border-marigold focus:ring-2 focus:ring-marigold/40"
+								className="h-11 w-full rounded-xl border border-line bg-paper pr-3 pl-9 text-base outline-none focus:border-marigold focus:ring-2 focus:ring-marigold/40 sm:text-[15px]"
 							/>
 						</label>
 					</form>

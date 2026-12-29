@@ -158,7 +158,7 @@ export function AssistantWidget() {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about items or payments"
               maxLength={2000}
-              className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3.5 outline-none focus:border-marigold focus:ring-2 focus:ring-marigold/40"
+              className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3.5 text-base outline-none focus:border-marigold focus:ring-2 focus:ring-marigold/40 sm:text-[15px]"
             />
             <button
               type="submit"
