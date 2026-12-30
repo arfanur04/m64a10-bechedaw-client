@@ -8,6 +8,8 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "@heroui/react";
 import { fetchMyListings, deleteListing } from "@/features/listings/api";
 import { TableToolbar } from "@/components/dashboard/table-toolbar";
+import { ListingDetailModal } from "@/components/dashboard/listing-detail-modal";
+import type { Listing } from "@/features/shared/types";
 import { EmptyState, ErrorState, PageTitle, SkeletonTable } from "@/components/ui/states";
 import { Pagination } from "@/components/ui/pagination";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -32,6 +34,7 @@ function SellerListingsContent() {
   const status = (STATUS_VALUES as readonly string[]).includes(rawStatus) ? rawStatus : "";
   const [page, setPage] = useState(1);
   const [toDelete, setToDelete] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<Listing | null>(null);
 
   const updateStatus = (v: string) => {
     setPage(1);
@@ -106,7 +109,13 @@ function SellerListingsContent() {
                 {rows.map((l) => (
                   <tr key={l._id}>
                     <td className="px-4 py-3">
-                      <Link href={`/listings/${l._id}`} className="font-medium break-words hover:text-pine">{l.title}</Link>
+                      {l.status === "active" ? (
+                        <Link href={`/listings/${l._id}`} className="font-medium break-words hover:text-pine" title={l.title}>{l.title}</Link>
+                      ) : (
+                        // The public page only serves active listings, so
+                        // pending/rejected/sold titles open the detail view.
+                        <button type="button" onClick={() => setViewing(l)} className="font-medium break-words hover:text-pine" title={l.title}>{l.title}</button>
+                      )}
                       {l.isFeatured ? <span className="ml-2 text-xs font-semibold text-marigold-dark">★ Featured</span> : null}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">{formatBDT(l.price)}</td>
@@ -131,6 +140,7 @@ function SellerListingsContent() {
           <Pagination page={page} totalPages={totalPages} onPage={setPage} />
         </>
       )}
+      {viewing ? <ListingDetailModal key={viewing._id} listing={viewing} onClose={() => setViewing(null)} /> : null}
       <ConfirmDialog
         isOpen={Boolean(toDelete)}
         title="Delete this listing?"
