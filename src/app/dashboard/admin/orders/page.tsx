@@ -10,6 +10,7 @@ import type { Order, SellerSummary } from "@/features/shared/types";
 import { refundAdminOrder } from "@/features/admin/api";
 import { fetchReceipt } from "@/features/orders/api";
 import { TableToolbar } from "@/components/dashboard/table-toolbar";
+import { OrderDetailModal } from "@/components/dashboard/order-detail-modal";
 import { EmptyState, ErrorState, PageTitle, SkeletonTable } from "@/components/ui/states";
 import { Pagination } from "@/components/ui/pagination";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -45,6 +46,7 @@ function AdminOrdersContent() {
   const [dateTo, setDateTo] = useState("");
   const [page, setPage] = useState(1);
   const [expanded, setExpanded] = useState<string | null>(orderIdParam || null);
+  const [viewingOrder, setViewingOrder] = useState<string | null>(null);
   const [refundTarget, setRefundTarget] = useState<string | null>(null);
 
   const { data, isLoading, isError, refetch } = useAdminOrders({
@@ -149,8 +151,18 @@ function AdminOrdersContent() {
                 {rows.map((o) => (
                   <Fragment key={o._id}>
                     <tr>
-                      <td className="px-4 py-3 whitespace-nowrap font-medium">{shortOrderId(o._id)}<span className="block text-xs font-normal text-ink-soft">{formatDate(o.createdAt)}</span></td>
-                      <td className="px-4 py-3">{o.listingSnapshot.title}<span className="block text-sm text-ink-soft">Buyer {o.buyerId.slice(-8)}</span></td>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <button type="button" onClick={() => setViewingOrder(o._id)} className="font-medium text-pine hover:underline" aria-label={`View order ${shortOrderId(o._id)}`}>{shortOrderId(o._id)}</button>
+                        <span className="block text-xs font-normal text-ink-soft">{formatDate(o.createdAt)}</span>
+                      </td>
+                      <td className="max-w-[260px] px-4 py-3">
+                        <span className="break-words line-clamp-2" title={o.listingSnapshot.title}>{o.listingSnapshot.title}</span>
+                        {typeof o.buyerId !== "string" && o.buyerId.email ? (
+                          <span className="block truncate text-sm text-ink-soft" title={o.buyerId.email}>{o.buyerId.email}</span>
+                        ) : (
+                          <span className="block text-sm text-ink-soft">Buyer {typeof o.buyerId === "string" ? o.buyerId.slice(-8) : o.buyerId.name}</span>
+                        )}
+                      </td>
                       <td className="px-4 py-3 whitespace-nowrap">{formatBDT(o.amount)}</td>
                       <td className="px-4 py-3"><StatusBadge value={o.paymentStatus} /></td>
                       <td className="px-4 py-3"><StatusBadge value={o.status} /></td>
@@ -172,7 +184,7 @@ function AdminOrdersContent() {
                       <tr className="bg-paper">
                         <td colSpan={7} className="px-4 py-4">
                           {shown ? (
-                            <div className="grid w-[calc(100vw-4rem)] max-w-full grid-cols-1 gap-3 text-sm sm:grid-cols-3 sm:w-[calc(100vw-5rem)] lg:w-[calc(100vw-21.25rem)]">
+                            <div className="grid max-w-[min(100%,calc(100vw-4rem))] grid-cols-1 gap-3 text-sm sm:grid-cols-3 sm:max-w-[min(100%,calc(100vw-5rem))] lg:max-w-[min(100%,calc(100vw-21.25rem))]">
                               <p className="min-w-0 break-words"><span className="font-semibold">Buyer:</span> {partyLabel(shown.buyerId)}</p>
                               <p className="min-w-0 break-words"><span className="font-semibold">Seller:</span> {partyLabel(shown.sellerId)}</p>
                               <p className="min-w-0 break-words"><span className="font-semibold">Placed:</span> {formatDate(shown.createdAt)}</p>
@@ -200,6 +212,7 @@ function AdminOrdersContent() {
           {data ? <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPage={setPage} /> : null}
         </>
       )}
+      {viewingOrder ? <OrderDetailModal key={viewingOrder} orderId={viewingOrder} onClose={() => setViewingOrder(null)} /> : null}
       <ConfirmDialog
         isOpen={Boolean(refundTarget)}
         title="Refund this order?"

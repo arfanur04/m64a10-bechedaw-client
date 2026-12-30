@@ -6,12 +6,14 @@ import { TableToolbar } from "@/components/dashboard/table-toolbar";
 import { EmptyState, ErrorState, PageTitle, SkeletonTable } from "@/components/ui/states";
 import { Pagination } from "@/components/ui/pagination";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { OrderDetailModal } from "@/components/dashboard/order-detail-modal";
 import { formatBDT, formatDate, shortOrderId } from "@/lib/format";
 
 export default function AdminTransactionsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
+  const [viewingOrder, setViewingOrder] = useState<string | null>(null);
   const { data, isLoading, isError, refetch } = useTransactions({ search: search || undefined, status: status || undefined, page, limit: 12 });
 
   const rows = data?.data ?? [];
@@ -57,7 +59,9 @@ export default function AdminTransactionsPage() {
                 {rows.map((p) => (
                   <tr key={p._id}>
                     <td className="px-4 py-3 font-medium">{p.transactionId.slice(0, 14)}…</td>
-                    <td className="px-4 py-3">{shortOrderId(String(p.orderId))}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <button type="button" onClick={() => setViewingOrder(String(p.orderId))} className="font-medium text-pine hover:underline" aria-label={`View order ${shortOrderId(String(p.orderId))}`}>{shortOrderId(String(p.orderId))}</button>
+                    </td>
                     <td className="px-4 py-3 whitespace-nowrap">{formatBDT(p.amount)}</td>
                     <td className="px-4 py-3 capitalize">{p.method}</td>
                     <td className="px-4 py-3"><StatusBadge value={p.status} /></td>
@@ -70,6 +74,7 @@ export default function AdminTransactionsPage() {
           {data ? <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPage={setPage} /> : null}
         </>
       )}
+      {viewingOrder ? <OrderDetailModal key={viewingOrder} orderId={viewingOrder} onClose={() => setViewingOrder(null)} /> : null}
     </div>
   );
 }
