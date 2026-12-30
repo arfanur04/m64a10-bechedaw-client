@@ -45,7 +45,7 @@ function SellerSalesContent() {
     const rows = data?.data ?? [];
     const q = search.trim().toLowerCase();
     if (!q) return rows;
-    return rows.filter((o) => o._id.toLowerCase().includes(q) || shortOrderId(o._id).toLowerCase().includes(q) || o.listingSnapshot.title.toLowerCase().includes(q) || o.buyerId.toLowerCase().includes(q));
+    return rows.filter((o) => o._id.toLowerCase().includes(q) || shortOrderId(o._id).toLowerCase().includes(q) || o.listingSnapshot.title.toLowerCase().includes(q) || (typeof o.buyerId === "string" ? o.buyerId : `${o.buyerId._id} ${o.buyerId.name} ${o.buyerId.email ?? ""}`).toLowerCase().includes(q));
   }, [data, search]);
 
   return (

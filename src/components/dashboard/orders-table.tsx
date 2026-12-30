@@ -35,7 +35,10 @@ export function OrdersTable({ orders, viewer, renderActions, detailBase }: Order
                 <Link href={`${detailBase}/${o._id}`} className="font-medium text-pine hover:underline">{shortOrderId(o._id)}</Link>
               </td>
               <td className="max-w-[220px] px-4 py-3">
-                <span className="block truncate">{viewer === "seller" ? (typeof o.buyerId === "string" ? o.buyerId.slice(-6) : "Buyer") : o.listingSnapshot.title}</span>
+                <span className="block truncate">{viewer === "seller" ? (typeof o.buyerId === "string" ? o.buyerId.slice(-6) : o.buyerId.name) : o.listingSnapshot.title}</span>
+                {viewer === "seller" && typeof o.buyerId !== "string" && o.buyerId.email ? (
+                  <span className="block truncate text-sm text-ink-soft" title={o.buyerId.email}>{o.buyerId.email}</span>
+                ) : null}
               </td>
               <td className="px-4 py-3 whitespace-nowrap">{formatBDT(o.amount)}</td>
               <td className="px-4 py-3"><StatusBadge value={o.paymentStatus} /></td>

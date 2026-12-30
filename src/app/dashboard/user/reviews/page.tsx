@@ -7,7 +7,7 @@ import { toast } from "@heroui/react";
 import { useMe } from "@/features/users/hooks";
 import { useMyReviews } from "@/features/reviews/hooks";
 import { deleteReview } from "@/features/reviews/api";
-import type { Review } from "@/features/shared/types";
+import { reviewSeller, type Review } from "@/features/shared/types";
 import { EmptyState, ErrorState, PageTitle, SkeletonTable } from "@/components/ui/states";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { TableToolbar } from "@/components/dashboard/table-toolbar";
@@ -82,7 +82,7 @@ export default function BuyerReviewsPage() {
               {rows.map((r) => (
                 <tr key={r._id}>
                   <td className="px-4 py-3">{typeof r.listingId === "object" ? r.listingId.title : r.listingId.slice(-6)}</td>
-                  <td className="px-4 py-3">{r.sellerId.slice(-8)}</td>
+                  <td className="px-4 py-3">{reviewSeller(r) ? <><span className="block">{reviewSeller(r)?.businessName ?? reviewSeller(r)?.name}</span>{reviewSeller(r)?.email ? <span className="block max-w-[240px] truncate text-sm text-ink-soft" title={reviewSeller(r)?.email}>{reviewSeller(r)?.email}</span> : null}</> : typeof r.sellerId === "string" ? r.sellerId.slice(-8) : "Seller"}</td>
                   <td className="px-4 py-3 whitespace-nowrap">
                     <span className="flex gap-0.5 text-marigold-dark" aria-label={`${r.rating} out of 5 stars`}>
                       {Array.from({ length: 5 }).map((_, i) => (

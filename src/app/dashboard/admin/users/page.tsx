@@ -8,6 +8,7 @@ import { useAdminUserDetail, useAdminUsers } from "@/features/admin/hooks";
 import { banUser, setUserRole } from "@/features/admin/api";
 import type { Role } from "@/features/shared/types";
 import { TableToolbar } from "@/components/dashboard/table-toolbar";
+import { UserDetailPanel } from "@/components/dashboard/user-detail-panel";
 import {
 	EmptyState,
 	ErrorState,
@@ -19,7 +20,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Lightbox } from "@/components/ui/lightbox";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { apiErrorMessage } from "@/lib/errors";
-import { formatBDT, formatDate, shortOrderId } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 const ROLE_TONES: Record<Role, string> = {
@@ -292,50 +293,7 @@ function AdminUsersContent() {
 											<td colSpan={6} className="px-4 py-4">
 												{detail && expanded === detail.user._id ? (
 													<div className="grid max-w-[min(100%,calc(100vw-4rem))] grid-cols-1 gap-5 text-sm sm:max-w-[min(100%,calc(100vw-5rem))] lg:grid-cols-[280px_1fr] lg:max-w-[min(100%,calc(100vw-21.25rem))]">
-														<div className="min-w-0">
-															<p className="font-heading font-semibold">Profile</p>
-															<dl className="mt-2 space-y-1.5 text-ink-soft">
-																<div><dt className="inline font-semibold text-ink">Name: </dt><dd className="inline break-all">{detail.user.name}</dd></div>
-																<div><dt className="inline font-semibold text-ink">Email: </dt><dd className="inline break-all">{detail.user.email}</dd></div>
-																<div><dt className="inline font-semibold text-ink">Phone: </dt><dd className="inline">{detail.user.phone ?? "—"}</dd></div>
-																<div><dt className="inline font-semibold text-ink">Address: </dt><dd className="inline break-words">{detail.user.address ?? "—"}</dd></div>
-																<div><dt className="inline font-semibold text-ink">Business: </dt><dd className="inline break-words">{detail.user.businessName ?? "—"}{detail.user.businessDescription ? " · " + detail.user.businessDescription : ""}</dd></div>
-																<div><dt className="inline font-semibold text-ink">Role: </dt><dd className="inline capitalize">{detail.user.role} · Seller: {detail.user.sellerStatus}</dd></div>
-																<div><dt className="inline font-semibold text-ink">Access: </dt><dd className="inline">{(banDraft[detail.user._id] ?? detail.user.isBanned) ? "Banned" : "Active"}</dd></div>
-																<div><dt className="inline font-semibold text-ink">Joined: </dt><dd className="inline">{formatDate(detail.user.createdAt)}</dd></div>
-																<div><dt className="inline font-semibold text-ink">Wishlist: </dt><dd className="inline">{detail.user.wishlist?.length ?? 0} items</dd></div>
-															</dl>
-														</div>
-														<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-															<div className="min-w-0">
-																<p className="font-heading font-semibold">Purchases ({detail.purchases.length})</p>
-																{detail.purchases.length ? (
-																	<ul className="mt-2 space-y-2">
-																		{detail.purchases.map((o) => (
-																			<li key={o._id} className="break-words">
-																				<span className="font-medium">{shortOrderId(o._id)}</span> {o.listingSnapshot.title} · {formatBDT(o.amount)} <StatusBadge value={o.paymentStatus} /> <StatusBadge value={o.status} /> <span className="text-ink-soft">{formatDate(o.createdAt)}</span>
-																			</li>
-																		))}
-																	</ul>
-																) : (
-																	<p className="mt-2 text-ink-soft">No purchases</p>
-																)}
-															</div>
-															<div className="min-w-0">
-																<p className="font-heading font-semibold">Sales ({detail.sales.length})</p>
-																{detail.sales.length ? (
-																	<ul className="mt-2 space-y-2">
-																		{detail.sales.map((o) => (
-																			<li key={o._id} className="break-words">
-																				<span className="font-medium">{shortOrderId(o._id)}</span> {o.listingSnapshot.title} · {formatBDT(o.amount)} <StatusBadge value={o.paymentStatus} /> <StatusBadge value={o.status} /> <span className="text-ink-soft">{formatDate(o.createdAt)}</span>
-																			</li>
-																		))}
-																	</ul>
-																) : (
-																	<p className="mt-2 text-ink-soft">No sales</p>
-																)}
-															</div>
-														</div>
+														<UserDetailPanel detail={detail} bannedOverride={banDraft[detail.user._id]} />
 													</div>
 												) : (
 													<p className="text-sm text-ink-soft">Loading user details…</p>

@@ -6,7 +6,8 @@ import { Star, Trash2 } from "lucide-react";
 import { toast } from "@heroui/react";
 import { useAdminReviews } from "@/features/admin/hooks";
 import { deleteReview } from "@/features/reviews/api";
-import { reviewReviewer } from "@/features/shared/types";
+import { reviewReviewer, reviewSeller } from "@/features/shared/types";
+import { UserDetailModal } from "@/components/dashboard/user-detail-modal";
 import { TableToolbar } from "@/components/dashboard/table-toolbar";
 import { EmptyState, ErrorState, PageTitle, SkeletonTable } from "@/components/ui/states";
 import { Pagination } from "@/components/ui/pagination";
@@ -19,6 +20,7 @@ export default function AdminReviewsPage() {
   const [rating, setRating] = useState("");
   const [page, setPage] = useState(1);
   const [toDelete, setToDelete] = useState<string | null>(null);
+  const [viewingUserId, setViewingUserId] = useState<string | null>(null);
   const { data, isLoading, isError, refetch } = useAdminReviews({ search: search || undefined, rating: rating || undefined, page, limit: 12 });
 
   const deleteMutation = useMutation({
@@ -74,8 +76,8 @@ export default function AdminReviewsPage() {
                   const reviewer = reviewReviewer(r);
                   return (
                     <tr key={r._id}>
-                      <td className="px-4 py-3">{reviewer ? <><span className="block">{reviewer.name}</span><span className="block max-w-[240px] truncate text-sm text-ink-soft" title={reviewer.email}>{reviewer.email}</span></> : "Unknown"}</td>
-                      <td className="px-4 py-3">{r.sellerId.slice(-8)}</td>
+                      <td className="px-4 py-3">{reviewer ? <><button type="button" onClick={() => setViewingUserId(reviewer._id)} className="block text-left hover:text-pine hover:underline" title={reviewer.name}>{reviewer.name}</button><span className="block max-w-[240px] truncate text-sm text-ink-soft" title={reviewer.email}>{reviewer.email}</span></> : "Unknown"}</td>
+                      <td className="px-4 py-3">{reviewSeller(r) ? <><button type="button" onClick={() => setViewingUserId(reviewSeller(r)!._id)} className="block text-left font-medium hover:text-pine hover:underline" title={reviewSeller(r)?.businessName ?? reviewSeller(r)?.name}>{reviewSeller(r)?.businessName ?? reviewSeller(r)?.name}</button>{reviewSeller(r)?.email ? <span className="block max-w-[240px] truncate text-sm text-ink-soft" title={reviewSeller(r)?.email}>{reviewSeller(r)?.email}</span> : null}</> : typeof r.sellerId === "string" ? r.sellerId.slice(-8) : "Seller"}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span className="flex gap-0.5 text-marigold-dark" aria-label={`${r.rating} out of 5 stars`}>
                           {Array.from({ length: 5 }).map((_, i) => (
@@ -98,6 +100,7 @@ export default function AdminReviewsPage() {
           {data ? <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPage={setPage} /> : null}
         </>
       )}
+      {viewingUserId ? <UserDetailModal key={viewingUserId} userId={viewingUserId} onClose={() => setViewingUserId(null)} /> : null}
       <ConfirmDialog
         isOpen={Boolean(toDelete)}
         title="Remove this review?"

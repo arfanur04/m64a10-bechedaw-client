@@ -121,7 +121,8 @@ export interface ListingSnapshot {
 
 export interface Order {
   _id: string;
-  buyerId: string;
+  /** Populated with email on seller/admin order lists; a bare id elsewhere. */
+  buyerId: string | SellerSummary;
   sellerId: string;
   listingId: string;
   listingSnapshot: ListingSnapshot;
@@ -189,7 +190,7 @@ export interface Review {
   _id: string;
   orderId: string;
   reviewerId: string | ReviewerSummary;
-  sellerId: string;
+  sellerId: string | SellerSummary;
   listingId: string | { _id: string; title: string };
   rating: number;
   comment?: string;
@@ -199,6 +200,10 @@ export interface Review {
 
 export function reviewReviewer(review: Review): ReviewerSummary | null {
   return typeof review.reviewerId === "object" ? review.reviewerId : null;
+}
+
+export function reviewSeller(review: Review): SellerSummary | null {
+  return typeof review.sellerId === "object" ? review.sellerId : null;
 }
 
 export interface NotificationItem {
