@@ -1,9 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useSellerAnalytics } from "@/features/analytics/hooks";
+import { useMyListings } from "@/features/listings/hooks";
+import { ListingDetailModal } from "@/components/dashboard/listing-detail-modal";
+import type { Listing } from "@/features/shared/types";
 import { fetchOrders } from "@/features/orders/api";
 import { OrdersTable } from "@/components/dashboard/orders-table";
 import { OrderActions } from "@/components/dashboard/order-actions";
@@ -14,7 +18,11 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { formatBDT } from "@/lib/format";
 
 export default function SellerOverviewPage() {
-  const analytics = useSellerAnalytics();
+  const [topStatus, setTopStatus] = useState("");
+  const [viewing, setViewing] = useState<Listing | null>(null);
+  const analytics = useSellerAnalytics(topStatus === "active" ? "active" : undefined);
+  const { data: myListings } = useMyListings(1, 100);
+  const fullById = new Map((myListings?.data ?? []).map((x) => [x._id, x]));
   const toShip = useQuery({
     queryKey: ["orders", "seller", "to-ship"],
     queryFn: () => fetchOrders("seller", { status: "confirmed", limit: 100, page: 1 }),
@@ -97,7 +105,12 @@ export default function SellerOverviewPage() {
                     <th scope="col" className="px-4 py-2 font-semibold">Title</th>
                     <th scope="col" className="px-4 py-2 font-semibold">Price</th>
                     <th scope="col" className="px-4 py-2 font-semibold">Views</th>
-                    <th scope="col" className="px-4 py-2 font-semibold">Status</th>
+                    <th scope="col" className="px-4 py-2 font-semibold">
+                      <select aria-label="Filter top listings by status" value={topStatus} onChange={(e) => setTopStatus(e.target.value)} className="cursor-pointer rounded-md bg-transparent py-0.5 pr-1 text-sm font-semibold outline-none hover:bg-paper">
+                        <option value="">Status</option>
+                        <option value="active">Active</option>
+                      </select>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -106,9 +119,11 @@ export default function SellerOverviewPage() {
                       <td className="max-w-[220px] px-4 py-2.5">
                         {l.status === "active" ? (
                           <Link href={`/listings/${l._id}`} className="font-medium break-words line-clamp-2 hover:text-pine" title={l.title}>{l.title}</Link>
-                        ) : (
+                        ) : fullById.get(l._id) ? (
                           // The public page only serves active listings, so
-                          // pending/rejected/sold titles are plain text.
+                          // other titles open the detail view instead.
+                          <button type="button" onClick={() => setViewing(fullById.get(l._id)!)} className="font-medium break-words line-clamp-2 hover:text-pine" title={l.title}>{l.title}</button>
+                        ) : (
                           <span className="font-medium break-words line-clamp-2" title={l.title}>{l.title}</span>
                         )}
                       </td>
@@ -134,6 +149,7 @@ export default function SellerOverviewPage() {
       ) : (
         <p className="rounded-2xl bg-white p-8 text-center text-ink-soft ring-1 ring-line">No sales yet. Create your first listing to get started.</p>
       )}
+      {viewing ? <ListingDetailModal key={viewing._id} listing={viewing} onClose={() => setViewing(null)} /> : null}
     </div>
   );
 }

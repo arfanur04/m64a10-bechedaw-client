@@ -12,9 +12,12 @@ export function useBuyerAnalytics() {
   return useQuery({ queryKey: ["analytics", "buyer", session?.user?.id ?? "guest"], queryFn: fetchBuyerAnalytics });
 }
 
-export function useSellerAnalytics() {
+export function useSellerAnalytics(topStatus?: string) {
   const { data: session } = useSession();
-  return useQuery({ queryKey: ["analytics", "seller", session?.user?.id ?? "guest"], queryFn: fetchSellerAnalytics });
+  return useQuery({
+    queryKey: ["analytics", "seller", session?.user?.id ?? "guest", topStatus ?? "all"],
+    queryFn: () => fetchSellerAnalytics(topStatus),
+  });
 }
 
 export function useAdminAnalytics() {
