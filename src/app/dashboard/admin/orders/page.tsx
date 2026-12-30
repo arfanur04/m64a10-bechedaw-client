@@ -135,7 +135,16 @@ function AdminOrdersContent() {
       ) : (
         <>
           <div className="relative overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
-            <table className="w-full min-w-[860px] text-left text-[15px]">
+            <table className="w-full min-w-[860px] table-fixed text-left text-[15px]">
+              <colgroup>
+                <col className="w-[12%]" />
+                <col className="w-[28%]" />
+                <col className="w-[10%]" />
+                <col className="w-[12%]" />
+                <col className="w-[11%]" />
+                <col className="w-[14%]" />
+                <col className="w-[13%]" />
+              </colgroup>
               <thead>
                 <tr className="border-b border-line text-sm text-ink-soft">
                   <th scope="col" className="px-4 py-3 font-semibold">Order</th>
@@ -156,7 +165,7 @@ function AdminOrdersContent() {
                         <span className="block text-xs font-normal text-ink-soft">{formatDate(o.createdAt)}</span>
                       </td>
                       <td className="max-w-[260px] px-4 py-3">
-                        <span className="break-words line-clamp-2" title={o.listingSnapshot.title}>{o.listingSnapshot.title}</span>
+                        <span className="[overflow-wrap:anywhere] line-clamp-2" title={o.listingSnapshot.title}>{o.listingSnapshot.title}</span>
                         {typeof o.buyerId !== "string" && o.buyerId.email ? (
                           <span className="block truncate text-sm text-ink-soft" title={o.buyerId.email}>{o.buyerId.email}</span>
                         ) : (
